@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d18">
+<title>TTkoreec game</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#141b2b;--panel2:#1b263b;--text:#f4f7ff;--muted:#91a0bb;--gold:#ffd45b;--blue:#69c8ff;--green:#62e6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1b2b4a 0,var(--bg) 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:20px 16px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}.brand{font-weight:900;letter-spacing:1.5px}.pill{font-size:11px;color:var(--green);border:1px solid #285e4a;border-radius:20px;padding:5px 9px}
+.panel{background:linear-gradient(145deg,#182238,#111827);border:1px solid #273550;border-radius:22px;padding:18px;box-shadow:0 12px 35px #0005;margin-bottom:14px}
+.center{text-align:center}.muted{color:var(--muted);font-size:13px}.balance{font-size:38px;font-weight:900;color:var(--gold);margin:4px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:var(--panel2);padding:12px;border-radius:15px;text-align:center}.stat b{display:block;font-size:20px;margin-top:4px}
+.coin-wrap{display:flex;justify-content:center;padding:20px 0 10px}.coin{width:190px;height:190px;border-radius:50%;border:7px solid #ffdc72;background:radial-gradient(circle at 35% 25%,#fff2a8,#f5ad25 48%,#a85b0b);box-shadow:0 0 0 10px #f4b52a20,0 12px 35px #f4ad2544,inset 0 4px 12px #fff8;display:grid;place-items:center;color:#70400a;font-size:74px;font-weight:1000;cursor:pointer;user-select:none;transition:transform .08s;touch-action:manipulation}.coin:active{transform:scale(.94)}.coin.bump{animation:bump .18s}@keyframes bump{50%{transform:scale(1.07)}}
+button{border:0;border-radius:14px;padding:13px 15px;font-weight:800;font-size:14px;color:#08111e;background:linear-gradient(135deg,#82d8ff,#4e9dff);cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.shop-title{font-weight:900;margin:2px 0 12px}.upgrade{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel2);padding:13px;border-radius:15px;margin-top:9px}.upgrade small{display:block;color:var(--muted);margin-top:3px}.upgrade button{min-width:105px}.progress{height:8px;background:#27334a;border-radius:20px;overflow:hidden;margin-top:9px}.bar{height:100%;background:linear-gradient(90deg,#61d7ff,#6be6a2);width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.tabs button{background:#1b263b;color:var(--text)}.tabs button.active{background:#e8bd4e;color:#211500}.notice{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">⚡ TTKOREEC GAME</div><div class="pill">● ONLINE</div></div>
+ <section class="panel center">
+  <div class="muted">ТВОЙ БАЛАНС</div><div class="balance" id="coins">0 🪙</div>
+  <div class="muted">Уровень <b id="level">1</b> · <span id="rank">Новичок</span></div>
+  <div class="coin-wrap"><button class="coin" id="tap" aria-label="Нажать">₮</button></div>
+  <div class="muted">Нажимай на монету, чтобы зарабатывать</div>
+  <div class="stats">
+   <div class="stat"><span class="muted">⚡ Энергия</span><b id="energy">500/500</b><div class="progress"><div class="bar" id="energybar"></div></div></div>
+   <div class="stat"><span class="muted">🚀 Доход / сек</span><b id="income">0</b></div>
+  </div>
+ </section>
+ <div class="tabs"><button class="active" id="shopTab">🛒 Магазин</button><button id="tasksTab">🎯 Задания</button></div>
+ <section class="panel" id="shop">
+  <div class="shop-title">Прокачка</div>
+  <div class="upgrade"><div>👆 Сила клика<small id="tapInfo">+1 за нажатие</small></div><button id="tapUpgrade">Купить · 50</button></div>
+  <div class="upgrade"><div>🤖 Автодоход<small id="autoInfo">0 монет в секунду</small></div><button id="autoUpgrade">Купить · 100</button></div>
+  <div class="upgrade"><div>🔋 Больше энергии<small id="energyInfo">Максимум 500</small></div><button id="energyUpgrade">Купить · 150</button></div>
+ </section>
+ <section class="panel" id="tasks" hidden>
+  <div class="shop-title">Ежедневные цели</div>
+  <div class="upgrade"><div>🪙 Заработай 100 монет<small id="taskProgress">Прогресс: 0 / 100</small></div><button id="claim" disabled>Награда · 50</button></div>
+  <p class="muted">Задание обновляется после получения награды.</p>
+ </section>
+ <div class="notice">Демо-версия. Прогресс пока сохраняется на этом устройстве. Не используй реальные платежи или ценные активы в этой версии.</div>
+</main>
+<script>
+const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand();}catch(e){}
+const $=id=>document.getElementById(id);
+const defaults={coins:0,energy:500,maxEnergy:500,tapPower:1,income:0,tapCost:50,autoCost:100,energyCost:150,earned:0,claimed:false,last:Date.now()};
+let s={...defaults};try{const old=JSON.parse(localStorage.getItem('ttkoreec-save')||'null');if(old)s={...s,...old};}catch(e){}
+function save(){s.last=Date.now();localStorage.setItem('ttkoreec-save',JSON.stringify(s));}
+function fmt(n){return Math.floor(n).toLocaleString('ru-RU');}
+function render(){
+ $('coins').textContent=fmt(s.coins)+' 🪙';$('energy').textContent=fmt(s.energy)+'/'+fmt(s.maxEnergy);
+ $('energybar').style.width=(s.energy/s.maxEnergy*100)+'%';$('income').textContent=fmt(s.income);
+ $('level').textContent=1+Math.floor(s.coins/1000);$('rank').textContent=s.coins>=10000?'Легенда':s.coins>=3000?'Мастер':s.coins>=1000?'Игрок':'Новичок';
+ $('tapInfo').textContent='+'+s.tapPower+' за нажатие';$('autoInfo').textContent=s.income+' монет в секунду';$('energyInfo').textContent='Максимум '+s.maxEnergy;
+ $('tapUpgrade').textContent='Купить · '+fmt(s.tapCost);$('autoUpgrade').textContent='Купить · '+fmt(s.autoCost);$('energyUpgrade').textContent='Купить · '+fmt(s.energyCost);
+ $('tapUpgrade').disabled=s.coins<s.tapCost;$('autoUpgrade').disabled=s.coins<s.autoCost;$('energyUpgrade').disabled=s.coins<s.energyCost;
+ $('taskProgress').textContent='Прогресс: '+fmt(Math.min(s.earned,100))+' / 100';$('claim').disabled=s.earned<100||s.claimed;
+}
+function add(n){s.coins+=n;s.earned+=n;save();render();}
+$('tap').addEventListener('click',()=>{if(s.energy<1){tg?.HapticFeedback?.notificationOccurred('warning');return;}s.energy=Math.max(0,s.energy-1);add(s.tapPower);$('tap').classList.remove('bump');void $('tap').offsetWidth;$('tap').classList.add('bump');tg?.HapticFeedback?.impactOccurred('light');});
+$('tapUpgrade').onclick=()=>{if(s.coins<s.tapCost)return;s.coins-=s.tapCost;s.tapPower++;s.tapCost=Math.ceil(s.tapCost*1.65);save();render();};
+$('autoUpgrade').onclick=()=>{if(s.coins<s.autoCost)return;s.coins-=s.autoCost;s.income+=1;s.autoCost=Math.ceil(s.autoCost*1.8);save();render();};
+$('energyUpgrade').onclick=()=>{if(s.coins<s.energyCost)return;s.coins-=s.energyCost;s.maxEnergy+=100;s.energy=Math.min(s.maxEnergy,s.energy+100);s.energyCost=Math.ceil(s.energyCost*1.7);save();render();};
+$('claim').onclick=()=>{if(s.earned<100||s.claimed)return;s.coins+=50;s.claimed=true;save();render();};
+$('shopTab').onclick=()=>{$('shop').hidden=false;$('tasks').hidden=true;$('shopTab').classList.add('active');$('tasksTab').classList.remove('active');};
+$('tasksTab').onclick=()=>{$('shop').hidden=true;$('tasks').hidden=false;$('tasksTab').classList.add('active');$('shopTab').classList.remove('active');};
+setInterval(()=>{s.coins+=s.income;s.earned+=s.income;s.energy=Math.min(s.maxEnergy,s.energy+2);save();render();},1000);
+render();
+</script>
+</body></html>
