@@ -219,7 +219,7 @@ async function loadLeaderboard(){
 
  }catch(error){
 
-  box.textContent='Не удалось загрузить рейтинг. Проверь подключение Supabase и разрешение SELECT для таблицы players.';
+  box.textContent='Ошибка Supabase: '+error.message;
 
  }finally{
 
