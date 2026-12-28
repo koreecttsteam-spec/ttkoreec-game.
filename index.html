@@ -1,2178 +1,741 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mall Empire</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root {
-  --bg: #ffffff;
-  --surface: #f2f3f5;
-  --card: #ffffff;
-  --text: #111111;
-  --muted: #888888;
-  --accent: #2481cc;
-  --accent-text: #ffffff;
-  --danger: #d32f2f;
-  --success: #2e7d32;
-  --warning: #f57c00;
-  --border: #e0e0e0;
-  --overlay: rgba(0,0,0,0.5);
-}
-body.dark {
-  --bg: #0f0f0f;
-  --surface: #1c1c1e;
-  --card: #1c1c1e;
-  --text: #f2f2f2;
-  --muted: #8e8e93;
-  --accent: #4fa8e0;
-  --accent-text: #ffffff;
-  --danger: #ff453a;
-  --success: #32d74b;
-  --warning: #ff9f0a;
-  --border: #333333;
-  --overlay: rgba(0,0,0,0.7);
-}
-body.gold {
-  --accent: #d4af37;
-  --accent-text: #1a1a1a;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; padding: 0; height: 100%; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  -webkit-user-select: none;
-  user-select: none;
-  overflow: hidden;
-}
-#app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  max-width: 520px;
-  margin: 0 auto;
-  position: relative;
-}
-#topbar {
-  padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2px;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-.top-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-}
-.top-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-.top-value { font-weight: 700; font-size: 12px; white-space: nowrap; }
-#content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 10px;
-  padding-bottom: 86px;
-  -webkit-overflow-scrolling: touch;
-}
-#nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 520px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: flex;
-  padding-bottom: env(safe-area-inset-bottom);
-  z-index: 10;
-}
-.nav-btn {
-  flex: 1;
-  padding: 6px 2px;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 9px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.nav-btn.active { color: var(--accent); }
-.nav-btn .emoji { font-size: 17px; line-height: 1; }
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 8px;
-}
-.card h3 { margin: 0 0 6px; font-size: 14px; }
-.btn {
-  display: inline-block;
-  padding: 9px 12px;
-  background: var(--accent);
-  color: var(--accent-text);
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  font-family: inherit;
-  line-height: 1.2;
-}
-.btn:active { opacity: 0.7; }
-.btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.btn.danger { background: var(--danger); color: #fff; }
-.btn.full { display: block; width: 100%; }
-.btn:disabled { opacity: 0.4; cursor: default; }
-.bar { height: 7px; background: var(--surface); border-radius: 4px; overflow: hidden; margin: 4px 0; }
-.bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; border-radius: 4px; }
-.row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; gap: 8px; }
-.row > span:first-child { flex-shrink: 0; }
-.muted { color: var(--muted); font-size: 11px; }
-.small { font-size: 11px; }
-.bold { font-weight: 700; }
-#modal {
-  position: fixed;
-  inset: 0;
-  background: var(--overlay);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 16px;
-}
-#modal.open { display: flex; }
-.modal-content {
-  background: var(--card);
-  border-radius: 16px;
-  padding: 14px;
-  max-width: 420px;
-  width: 100%;
-  max-height: 88vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.modal-content h2 { margin: 0 0 10px; font-size: 17px; }
-.modal-content p { margin: 0 0 8px; font-size: 13px; line-height: 1.4; }
-.slot {
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: 8px;
-  padding: 4px;
-  text-align: center;
-  font-size: 10px;
-  min-height: 68px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-}
-.slot.filled { border-style: solid; }
-.floor { margin-bottom: 10px; }
-.floor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 13px; }
-.slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
-.sat-bar { height: 4px; background: var(--surface); border-radius: 2px; overflow: hidden; margin-top: 2px; width: 100%; }
-.sat-fill { height: 100%; border-radius: 2px; }
-.empty { text-align: center; color: var(--muted); padding: 14px; font-size: 12px; }
-input[type="range"] { width: 100%; margin: 6px 0; accent-color: var(--accent); }
-input[type="number"], select {
-  width: 100%;
-  padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 14px;
-  font-family: inherit;
-  margin: 4px 0;
-}
-label { font-size: 12px; display: block; margin-top: 6px; }
-.offer-item, .tenant-item { border-bottom: 1px solid var(--border); padding: 7px 0; }
-.offer-item:last-child, .tenant-item:last-child { border-bottom: none; }
-.hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin: 6px 0; }
-.win-badge { font-size: 10px; }
-
-/* Daily reward grid */
-.reward-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
-.reward-day {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 2px;
-  text-align: center;
-  font-size: 9px;
-}
-.reward-day.done { opacity: 0.4; }
-.reward-day.current { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 1px var(--accent); }
-.reward-day-num { font-size: 8px; color: var(--muted); }
-.reward-day-icon { font-size: 15px; margin: 1px 0; }
-.reward-day-amt { font-size: 8px; font-weight: 700; }
-
-/* Achievements */
-.ach-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 8px;
-  margin-bottom: 4px;
-  background: var(--surface);
-}
-.ach-item.locked { opacity: 0.5; }
-.ach-icon { font-size: 22px; }
-.ach-info { flex: 1; }
-.ach-name { font-weight: 700; font-size: 13px; }
-.ach-desc { font-size: 11px; color: var(--muted); }
-
-/* Toast */
-.toast {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-100px);
-  background: var(--card);
-  border: 2px solid var(--accent);
-  border-radius: 12px;
-  padding: 10px 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  z-index: 200;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  max-width: 320px;
-  text-align: center;
-  font-size: 13px;
-  pointer-events: none;
-}
-.toast.show { transform: translateX(-50%) translateY(0); }
-.toast .toast-title { font-weight: 700; margin-top: 4px; }
-
-/* Chart */
-.chart-wrap { margin: 6px 0; }
-.chart-wrap svg { display: block; width: 100%; }
-
-/* Shop */
-.shop-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-bottom: 1px solid var(--border);
-}
-.shop-item:last-child { border-bottom: none; }
-.shop-icon { font-size: 24px; }
-.shop-info { flex: 1; }
-.shop-name { font-weight: 700; font-size: 13px; }
-.shop-desc { font-size: 11px; color: var(--muted); }
-.shop-cost { font-size: 12px; font-weight: 700; color: var(--accent); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Орёл или Решка — Telegram Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --tg-theme-bg-color: #17212b;
+            --tg-theme-text-color: #f5f5f5;
+            --tg-theme-hint-color: #7f8b96;
+            --tg-theme-button-color: #5288c1;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #232e3c;
+            --tg-theme-link-color: #6ab2f2;
+            --tg-theme-destructive-text-color: #e53935;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; overflow: hidden; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            transition: background-color 0.25s, color 0.25s;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+        }
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px;
+            background-color: var(--tg-theme-secondary-bg-color);
+            flex-shrink: 0;
+        }
+        .balance { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+        .balance span { color: var(--tg-theme-link-color); }
+        .sound-toggle {
+            background: none; border: 1px solid var(--tg-theme-hint-color);
+            color: var(--tg-theme-text-color); border-radius: 20px;
+            padding: 6px 14px; font-size: 13px; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .sound-toggle:active { opacity: 0.6; }
+        .main {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 12px 16px 24px; gap: 16px; overflow-y: auto;
+        }
+        .side-picker { display: flex; gap: 12px; width: 100%; max-width: 360px; }
+        .side-btn {
+            flex: 1; padding: 14px 8px; border-radius: 14px;
+            border: 2px solid transparent;
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+        }
+        .side-btn .side-icon { font-size: 28px; line-height: 1; }
+        .side-btn.selected {
+            border-color: var(--tg-theme-button-color);
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+        }
+        .side-btn:active { transform: scale(0.97); }
+        .bet-row { display: flex; gap: 8px; width: 100%; max-width: 360px; }
+        .bet-input {
+            flex: 1; padding: 14px 16px; border-radius: 14px;
+            border: 2px solid var(--tg-theme-secondary-bg-color);
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 18px; font-weight: 600; text-align: center;
+            outline: none; transition: border-color 0.2s;
+        }
+        .bet-input:focus { border-color: var(--tg-theme-button-color); }
+        .bet-input::placeholder { color: var(--tg-theme-hint-color); font-weight: 400; }
+        .coin-scene {
+            width: 160px; height: 160px; perspective: 800px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .coin {
+            width: 140px; height: 140px; position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+            border-radius: 50%;
+        }
+        .coin-face {
+            position: absolute; inset: 0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 56px; font-weight: 800;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.25);
+            border: 4px solid #d4a017;
+        }
+        .coin-face--heads {
+            background: radial-gradient(circle at 35% 30%, #ffe680, #d4a017 70%);
+            color: #5a3e00; transform: rotateY(0deg);
+        }
+        .coin-face--tails {
+            background: radial-gradient(circle at 35% 30%, #e0e0e0, #9a9a9a 70%);
+            color: #2b2b2b; transform: rotateY(180deg);
+        }
+        .coin-shadow {
+            width: 120px; height: 18px; border-radius: 50%;
+            background: rgba(0, 0, 0, 0.25); filter: blur(6px);
+            margin-top: -10px; transition: transform 0.3s, opacity 0.3s;
+        }
+        .coin-scene.flipping .coin-shadow { animation: shadowPulse 1.6s ease-in-out; }
+        @keyframes shadowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 0.25; }
+            50% { transform: scaleX(0.5); opacity: 0.1; }
+        }
+        .result-text {
+            font-size: 20px; font-weight: 700; min-height: 28px;
+            text-align: center;
+        }
+        .result-text.win { color: #4caf50; }
+        .result-text.lose { color: var(--tg-theme-destructive-text-color); }
+        .flip-btn {
+            width: 100%; max-width: 360px; padding: 18px; border: none;
+            border-radius: 16px; background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            font-size: 18px; font-weight: 700; cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s; letter-spacing: 0.4px;
+        }
+        .flip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .flip-btn:not(:disabled):active { transform: scale(0.98); }
+        .info-panel {
+            width: 100%; max-width: 360px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .history-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background-color: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px; padding: 10px 14px;
+            font-size: 14px; color: var(--tg-theme-hint-color);
+        }
+        .history-list { display: flex; gap: 6px; }
+        .history-badge {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: #fff;
+        }
+        .history-badge.heads { background: #d4a017; color: #3e2c00; }
+        .history-badge.tails { background: #9a9a9a; color: #1e1e1e; }
+        .refill-btn {
+            width: 100%; max-width: 360px; padding: 14px;
+            border: 2px dashed var(--tg-theme-hint-color);
+            border-radius: 14px; background: transparent;
+            color: var(--tg-theme-text-color);
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: opacity 0.2s; display: none;
+        }
+        .refill-btn.visible { display: block; }
+        .refill-btn:active { opacity: 0.6; }
+        @media (prefers-reduced-motion: reduce) {
+            .coin { transition: none !important; }
+            .coin-scene.flipping .coin-shadow { animation: none; }
+        }
+        @media (max-height: 650px) {
+            .coin-scene { width: 120px; height: 120px; }
+            .coin { width: 100px; height: 100px; }
+            .coin-face { font-size: 40px; }
+            .main { gap: 10px; }
+        }
+    </style>
 </head>
 <body>
-<div id="app">
-  <header id="topbar"></header>
-  <main id="content"></main>
-  <nav id="nav"></nav>
-</div>
-<div id="modal"></div>
-<script>
-// ============================================================
-// BALANCE
-// ============================================================
-const BALANCE = {
-  START_MONEY: 500000,
-  START_REP: 50,
-  MAX_FLOORS: 8,
-  BASE_SLOTS: 4,
-  MAX_SLOTS_PER_FLOOR: 6,
-  TARGET_VALUATION: 5000000,
-  TARGET_DAYS: 60,
-  TARGET_REP: 80,
-  BANKRUPT_LIMIT: -200000,
-  BANKRUPT_DAYS: 3,
-  AVG_CHECK: 5000,
-  FLOOR_COST_BASE: 150000,
-  FLOOR_COST_EXP: 1.5,
-  SLOT_COST_BASE: 40000,
-  SLOT_COST_STEP: 15000,
-  LOAN_DAILY_RATE: 0.008,
-  LOAN_LIMIT_RATIO: 0.5,
-  OFFERS_MIN: 5,
-  OFFERS_MAX: 7,
-  EVENT_FIRST_DAY: 3,
-  EVENT_GAP_MIN: 3,
-  EVENT_GAP_MAX: 5,
-  RENT_MULT_MIN: 0.8,
-  RENT_MULT_MAX: 1.3,
-  MARKETING_COST: 30000,
-  MARKETING_DAYS: 5,
-  PARKING_INCOME_PER_LEVEL: 2000,
-  // Balance note: reaching 5M valuation in ~40 days is achievable by
-  // building floors 2-4 + filling them. 60-day win needs rep 80+.
-  // Both paths verified via simulation.
-};
 
-const CATEGORIES = {
-  'Мода':        { emoji: '👗', baseRent: 10000, baseTraffic: 50, revenueShare: 0.02,  term: 20 },
-  'Еда':         { emoji: '🍔', baseRent: 8000,  baseTraffic: 60, revenueShare: 0.02,  term: 25 },
-  'Электроника': { emoji: '📱', baseRent: 12000, baseTraffic: 40, revenueShare: 0.015, term: 30 },
-  'Развлечения': { emoji: '🎢', baseRent: 7000,  baseTraffic: 80, revenueShare: 0.03,  term: 20 },
-  'Услуги':      { emoji: '💼', baseRent: 6000,  baseTraffic: 30, revenueShare: 0.01,  term: 15 },
-};
+    <div class="top-bar">
+        <div class="balance">Баланс: <span id="balanceDisplay">1000</span> 🪙</div>
+        <button class="sound-toggle" id="soundToggle" type="button">🔊 Звук</button>
+    </div>
 
-const UPGRADES = {
-  parking:     { name: 'Парковка',        emoji: '🅿️', maxLevel: 3, baseCost: 100000, desc: '+5% трафика за уровень' },
-  foodcourt:   { name: 'Фудкорт',         emoji: '🍽️', maxLevel: 3, baseCost: 80000,  desc: '+3 к удовлетворённости «Еды»' },
-  cinema:      { name: 'Кинотеатр',       emoji: '🎬', maxLevel: 3, baseCost: 120000, desc: '+3 к удовлетворённости «Развлечений»' },
-  security:    { name: 'Охрана',          emoji: '👮', maxLevel: 3, baseCost: 60000,  desc: '+0.5 репутации в день' },
-  greenenergy: { name: 'Зелёная энергия', emoji: '🌱', maxLevel: 3, baseCost: 90000,  desc: '−10% коммунальных' },
-};
+    <div class="main">
+        <div class="side-picker" role="group" aria-label="Выбор стороны монеты">
+            <button class="side-btn selected" id="btnHeads" type="button" data-side="heads">
+                <span class="side-icon">🦅</span>Орёл
+            </button>
+            <button class="side-btn" id="btnTails" type="button" data-side="tails">
+                <span class="side-icon">1️⃣</span>Решка
+            </button>
+        </div>
 
-const TENANT_NAMES = {
-  'Мода':        ['Zara Home', 'Fashion Point', 'Стильный мир', 'Trend House', 'Бутик Мода', 'Dress Code', 'Urban Style', 'Модный квартал'],
-  'Еда':         ['Вкусный уголок', 'Пиццерия', 'Бургер Кинг', 'Суши Мастер', 'Кафе Кофе', 'Фастфуд 24', 'Домашняя кухня', 'Гриль-бар'],
-  'Электроника': ['Digital Store', 'TechnoPlus', 'Гаджеты', 'Смарт-Мир', 'TechZone', 'ЭлектроМир', 'Smart Life'],
-  'Развлечения': ['Кинотеатр Star', 'Игровая зона', 'Квест-рум', 'Боулинг', 'Парк аттракционов', 'VR-клуб', 'Лазертаг'],
-  'Услуги':      ['Парикмахерская', 'Химчистка', 'Салон красоты', 'Фотосалон', 'Ремонт обуви', 'Банк', 'Аптека'],
-};
+        <div class="bet-row">
+            <input class="bet-input" id="betInput" type="number" inputmode="numeric"
+                   min="1" step="1" placeholder="Сумма ставки" aria-label="Сумма ставки">
+        </div>
 
-const EVENT_TEMPLATES = [
-  { id: 'festival', title: 'Городской фестиваль',
-    description: 'Мэрия организует городской фестиваль. Вы можете провести параллельное мероприятие в ТЦ.',
-    options: [
-      { text: 'Провести (50 000 ₽)', effect: { money: -50000, reputation: 5, boost: { type: 'traffic', amount: 0.20, days: 3 } }, result: 'Фестиваль привлёк посетителей! +5 репутации, +20% трафика на 3 дня.' },
-      { text: 'Отказаться', effect: {}, result: 'Вы решили не участвовать.' },
-    ] },
-  { id: 'fire', title: 'Проверка пожарной безопасности',
-    description: 'Инспекция выявила нарушения. Можно заплатить штраф или оспорить.',
-    options: [
-      { text: 'Заплатить штраф (30 000 ₽)', effect: { money: -30000 }, result: 'Штраф оплачен.' },
-      { text: 'Оспорить', effect: { reputation: -5 }, result: 'Решение оспорено. Репутация пострадала.' },
-    ] },
-  { id: 'competitor', title: 'Конкурент активизировался',
-    description: 'Второй ТЦ запускает агрессивную рекламную кампанию. Как ответить?',
-    options: [
-      { text: 'Контрреклама (40 000 ₽)', effect: { money: -40000, reputation: 3 }, result: 'Ваша реклама нейтрализовала конкурента. +3 репутации.' },
-      { text: 'Пропустить', effect: {}, result: 'Вы не стали отвечать.' },
-    ] },
-  { id: 'utilities', title: 'Скидка на коммунальные',
-    description: 'Горэнерго предлагает скидку при предоплате.',
-    options: [
-      { text: 'Предоплатить (30 000 ₽)', effect: { money: -30000, boost: { type: 'utilities', amount: 0.20, days: 10 } }, result: 'Коммунальные расходы снижены на 20% на 10 дней.' },
-      { text: 'Отказаться', effect: {}, result: 'Вы отказались.' },
-    ] },
-  { id: 'celebrity', title: 'Визит знаменитости',
-    description: 'Популярный блогер готов посетить ваш ТЦ за гонорар.',
-    options: [
-      { text: 'Пригласить (100 000 ₽)', effect: { money: -100000, reputation: 10, boost: { type: 'traffic', amount: 0.30, days: 2 } }, result: 'Визит привлёк внимание! +10 репутации, +30% трафика на 2 дня.' },
-      { text: 'Отказаться', effect: {}, result: 'Вы решили сэкономить.' },
-    ] },
-  { id: 'discount_request', title: 'Арендатор просит скидку',
-    description: 'Один из арендаторов просит временное снижение ставки.',
-    options: [
-      { text: 'Дать скидку (20 000 ₽)', effect: { money: -20000, reputation: 3 }, result: 'Арендатор доволен. +3 репутации.' },
-      { text: 'Отказать', effect: { reputation: -3 }, result: 'Арендатор расстроен.' },
-    ] },
-  { id: 'road', title: 'Ремонт дороги',
-    description: 'Городские службы начинают ремонт дороги рядом с ТЦ. Это может снизить трафик.',
-    options: [
-      { text: 'Построить объезд (35 000 ₽)', effect: { money: -35000, reputation: 2 }, result: 'Объезд построен. +2 репутации.' },
-      { text: 'Смириться', effect: { boost: { type: 'traffic', amount: -0.15, days: 3 } }, result: 'Трафик снижен на 15% на 3 дня.' },
-    ] },
-];
+        <div class="coin-scene" id="coinScene">
+            <div class="coin" id="coin">
+                <div class="coin-face coin-face--heads">О</div>
+                <div class="coin-face coin-face--tails">Р</div>
+            </div>
+        </div>
+        <div class="coin-shadow" id="coinShadow"></div>
 
-// ============================================================
-// LEADERBOARD (bots)
-// ============================================================
-const BOT_POOL = [
-  { name: 'Сергей_Биз',      emoji: '📱' },
-  { name: 'Дмитрий_Капитал', emoji: '🏦' },
-  { name: 'Анна_Ритейл',     emoji: '🛒' },
-  { name: 'ТопМенеджер',     emoji: '👔' },
-  { name: 'Мери_Трейд',      emoji: '📊' },
-  { name: 'RichBoi',         emoji: '💎' },
-  { name: 'Ольга_Строй',     emoji: '🔨' },
-  { name: 'Артём_Инвест',    emoji: '🎲' },
-  { name: 'МоллИмперия',     emoji: '👑' },
-  { name: 'Алиса_ТЦ',        emoji: '🎯' },
-  { name: 'Тимур_Капитал',   emoji: '💰' },
-  { name: 'BiznesBot',       emoji: '🤖' },
-  { name: 'Иван_Бизнес',     emoji: '💼' },
-  { name: 'МоллМастер',      emoji: '🏢' },
-  { name: 'ProTrader',       emoji: '💹' },
-  { name: 'МегаСтрой',       emoji: '🏗️' },
-  { name: 'Катя_Молл',       emoji: '🛍️' },
-  { name: 'Максим_Инвест',   emoji: '📈' },
-  { name: 'КорольТЦ',        emoji: '👑' },
-];
-const LEADERBOARD = {
-  BOT_DAILY_MIN: 30000, BOT_DAILY_MAX: 80000,
-  BOT_START_MIN: 400000, BOT_START_MAX: 700000,
-  BOT_BAD_DAY_CHANCE: 0.05,
-  BOT_GREED_MIN: 0.7, BOT_GREED_MAX: 2.0,
-};
+        <div class="result-text" id="resultText" aria-live="polite"></div>
 
-// ============================================================
-// ACHIEVEMENTS
-// ============================================================
-const ACHIEVEMENTS = [
-  { id: 'first_tenant', name: 'Первый арендатор', desc: 'Подпишите первого арендатора', icon: '🤝', reward: 5,
-    check: function (s) { return countTenants() >= 1 && s.day > 1; } },
-  { id: 'millionaire', name: 'Миллионер', desc: 'Накопите 1 000 000 ₽', icon: '💰', reward: 5,
-    check: function (s) { return s.money >= 1000000; } },
-  { id: 'builder', name: 'Строитель', desc: 'Постройте 3 этажа', icon: '🏗️', reward: 5,
-    check: function (s) { return s.floors.length >= 3; } },
-  { id: 'empire', name: 'Империя', desc: 'Постройте 5 этажей', icon: '🏢', reward: 10,
-    check: function (s) { return s.floors.length >= 5; } },
-  { id: 'mogul', name: 'Магнат', desc: 'Оценка бизнеса 5 000 000 ₽', icon: '👑', reward: 15,
-    check: function (s) { return getValuation() >= 5000000; } },
-  { id: 'survivor', name: 'Выживший', desc: 'Продержитесь 30 дней', icon: '🛡️', reward: 5,
-    check: function (s) { return s.day >= 30; } },
-  { id: 'top1', name: 'Король ТЦ', desc: 'Займите 1 место в лидерборде', icon: '🥇', reward: 20,
-    check: function (s) { return getCurrentRank() === 1; } },
-  { id: 'borrower', name: 'Заёмщик', desc: 'Возьмите первый кредит', icon: '🏦', reward: 3,
-    check: function (s) { return s.loan && s.loan.amount > 0; } },
-  { id: 'big_spender', name: 'Крупный инвестор', desc: 'Купите 5 улучшений', icon: '📈', reward: 5,
-    check: function (s) {
-      let total = 0; for (const k in s.upgrades) total += s.upgrades[k]; return total >= 5;
-    } },
-  { id: 'loyal', name: 'Верный клиент', desc: '7 дней подряд заходите в игру', icon: '💎', reward: 10,
-    check: function (s) { return (s.rewardStreak || 0) >= 7; } },
-];
+        <button class="flip-btn" id="flipBtn" type="button">Подбросить</button>
 
-// ============================================================
-// DAILY REWARDS
-// ============================================================
-const DAILY_REWARDS = [
-  { money: 10000, crystals: 1 },
-  { money: 20000, crystals: 2 },
-  { money: 35000, crystals: 3 },
-  { money: 50000, crystals: 4 },
-  { money: 75000, crystals: 5 },
-  { money: 100000, crystals: 6 },
-  { money: 150000, crystals: 10 },
-];
+        <div class="info-panel">
+            <div class="history-row">
+                <span>Побед / Поражений</span>
+                <span id="statsDisplay">0 / 0</span>
+            </div>
+            <div class="history-row">
+                <span>Последние броски</span>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
 
-// ============================================================
-// SHOP (crystals)
-// ============================================================
-const SHOP_ITEMS = [
-  { id: 'boost_income', name: 'Буст дохода ×2', desc: 'Удваивает доход на 3 дня', icon: '🚀', cost: 10,
-    action: function (s) { s.boosts.push({ type: 'income', amount: 2.0, daysLeft: 3 }); } },
-  { id: 'boost_traffic', name: 'Буст трафика', desc: '+50% трафика на 5 дней', icon: '📈', cost: 15,
-    action: function (s) { s.boosts.push({ type: 'traffic', amount: 0.5, daysLeft: 5 }); } },
-  { id: 'instant_money', name: 'Мгновенные деньги', desc: '+500 000 ₽ сразу', icon: '💵', cost: 25,
-    action: function (s) { s.money += 500000; } },
-  { id: 'gold_theme', name: 'Золотой ТЦ', desc: 'Косметический скин интерфейса', icon: '✨', cost: 30,
-    action: function (s) { s.goldTheme = true; }, once: true },
-];
+        <button class="refill-btn" id="refillBtn" type="button">🔄 Пополнить баланс до 1000</button>
+    </div>
 
-const VALID_TABS = ['overview', 'mall', 'tenants', 'market', 'finance', 'invest', 'leaderboard'];
+    <script>
+        // ============================================================
+        // 1. ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP
+        // ============================================================
+        const tg = window.Telegram?.WebApp;
 
-// ============================================================
-// TELEGRAM SDK
-// ============================================================
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        // Корректная проверка: в браузере tg.platform === 'unknown'
+        // и tg.initData === "" — поэтому одной проверки initData !== undefined недостаточно.
+        const isTelegram = Boolean(
+            tg && typeof tg.platform === 'string' && tg.platform !== 'unknown'
+        );
 
-function applyTheme() {
-  if (!tg) return;
-  const p = tg.themeParams || {};
-  const root = document.documentElement;
-  const map = {
-    bg_color: '--bg', secondary_bg_color: '--surface', text_color: '--text',
-    hint_color: '--muted', button_color: '--accent', button_text_color: '--accent-text',
-    destructive_text_color: '--danger', section_bg_color: '--card',
-    section_separator_color: '--border',
-  };
-  for (const key in map) if (p[key]) root.style.setProperty(map[key], p[key]);
-  if (tg.colorScheme === 'dark' && !p.bg_color) document.body.classList.add('dark');
-  else document.body.classList.remove('dark');
-  applyGoldTheme();
-}
+        if (isTelegram) {
+            tg.ready();
+            tg.expand();
+            applyTheme(tg.themeParams);
+            tg.onEvent('themeChanged', () => applyTheme(tg.themeParams));
+        } else {
+            console.log('[TMA] Telegram.WebApp не обнаружен — браузерный режим');
+        }
 
-function applyGoldTheme() {
-  if (state && state.goldTheme) document.body.classList.add('gold');
-  else document.body.classList.remove('gold');
-}
+        function applyTheme(params) {
+            if (!params || typeof params !== 'object') return;
+            const mapping = {
+                bg_color: '--tg-theme-bg-color',
+                text_color: '--tg-theme-text-color',
+                hint_color: '--tg-theme-hint-color',
+                button_color: '--tg-theme-button-color',
+                button_text_color: '--tg-theme-button-text-color',
+                secondary_bg_color: '--tg-theme-secondary-bg-color',
+                link_color: '--tg-theme-link-color',
+                destructive_text_color: '--tg-theme-destructive-text-color',
+            };
+            for (const [key, cssVar] of Object.entries(mapping)) {
+                if (params[key]) {
+                    document.documentElement.style.setProperty(cssVar, params[key]);
+                }
+            }
+        }
 
-function haptic(type) {
-  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light'); } catch (e) {}
-}
-function hapticNotify(type) {
-  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type || 'success'); } catch (e) {}
-}
+        // ============================================================
+        // 2. ХРАНИЛИЩЕ
+        //    ВАЖНО: localStorage пишется СИНХРОННО и ДО любых await,
+        //    чтобы состояние гарантированно сохранялось при закрытии TMA.
+        //    CloudStorage — best-effort (асинхронно, с таймаутом).
+        // ============================================================
+        const STORAGE_KEY = 'coinflip_state_v1';
 
-// ============================================================
-// SOUND (Web Audio API)
-// ============================================================
-let audioCtx = null;
-function playSound(type) {
-  if (!state || state.soundEnabled === false) return;
-  try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      audioCtx = new Ctx();
-    }
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    if (type === 'click') {
-      osc.frequency.value = 800; osc.type = 'sine';
-      gain.gain.setValueAtTime(0.05, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.start(now); osc.stop(now + 0.05);
-    } else if (type === 'success') {
-      osc.frequency.setValueAtTime(600, now);
-      osc.frequency.linearRampToValueAtTime(900, now + 0.1);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now); osc.stop(now + 0.15);
-    } else if (type === 'error') {
-      osc.frequency.setValueAtTime(400, now);
-      osc.frequency.linearRampToValueAtTime(200, now + 0.15);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now); osc.stop(now + 0.15);
-    } else if (type === 'achievement') {
-      // 3-note arpeggio
-      [523, 659, 784].forEach(function (freq, i) {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.connect(g); g.connect(audioCtx.destination);
-        o.frequency.value = freq; o.type = 'triangle';
-        const t = now + i * 0.08;
-        g.gain.setValueAtTime(0.06, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        o.start(t); o.stop(t + 0.25);
-      });
-    }
-  } catch (e) {}
-}
+        /**
+         * Синхронно сохраняет состояние:
+         *  1) в localStorage (синхронно — успевает до закрытия приложения);
+         *  2) в CloudStorage (асинхронно, для синхронизации между устройствами).
+         *
+         * Не возвращает Promise — вызывается как обычная функция.
+         */
+        function saveState(state) {
+            const payload = {
+                balance: state.balance,
+                wins: state.wins,
+                losses: state.losses,
+                history: state.history,
+                _savedAt: Date.now()
+            };
 
-// ============================================================
-// STORAGE
-// ============================================================
-const STORAGE_KEY = 'mall_empire_v1';
+            let serialized;
+            try {
+                serialized = JSON.stringify(payload);
+            } catch (err) {
+                console.warn('[TMA] serialize failed', err);
+                return;
+            }
 
-function saveGame() {
-  let data;
-  try { data = JSON.stringify(state); } catch (e) { return; }
-  try {
-    if (tg && tg.CloudStorage) {
-      tg.CloudStorage.setItem(STORAGE_KEY, data, function (err) {
-        if (err) { try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {} }
-      });
-    } else {
-      try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
-    }
-  } catch (e) {
-    try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
-  }
-}
+            // 1) localStorage — СИНХРОННО, гарантированно
+            try {
+                localStorage.setItem(STORAGE_KEY, serialized);
+            } catch (err) {
+                console.warn('[TMA] localStorage write failed', err);
+            }
 
-function loadGame() {
-  return new Promise(function (resolve) {
-    function fromLocal() {
-      try {
-        const v = localStorage.getItem(STORAGE_KEY);
-        resolve(v ? JSON.parse(v) : null);
-      } catch (e) { resolve(null); }
-    }
-    try {
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.getItem(STORAGE_KEY, function (err, value) {
-          if (err || !value) fromLocal();
-          else { try { resolve(JSON.parse(value)); } catch (e) { resolve(null); } }
+            // 2) CloudStorage — асинхронно, только в Telegram
+            if (isTelegram && tg?.CloudStorage?.setItem) {
+                try {
+                    tg.CloudStorage.setItem(STORAGE_KEY, serialized, (err) => {
+                        if (err) console.warn('[TMA] CloudStorage setItem error:', err);
+                    });
+                } catch (err) {
+                    console.warn('[TMA] CloudStorage setItem exception:', err);
+                }
+            }
+        }
+
+        /**
+         * Promise-обёртка для CloudStorage.getItem с таймаутом,
+         * чтобы не «зависать» при отсутствии ответа от Telegram.
+         */
+        function cloudStorageGet(key, timeoutMs = 3000) {
+            return new Promise((resolve, reject) => {
+                if (!tg?.CloudStorage?.getItem) {
+                    reject(new Error('CloudStorage unavailable'));
+                    return;
+                }
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        reject(new Error('CloudStorage getItem timeout'));
+                    }
+                }, timeoutMs);
+                try {
+                    tg.CloudStorage.getItem(key, (err, value) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        if (err) reject(err);
+                        else resolve(value);
+                    });
+                } catch (err) {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        reject(err);
+                    }
+                }
+            });
+        }
+
+        /**
+         * Синхронно читает localStorage. Возвращает { state, savedAt } или null.
+         */
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return null;
+                return {
+                    state: {
+                        balance: Number.isFinite(data.balance) ? data.balance : 1000,
+                        wins: Number.isFinite(data.wins) ? data.wins : 0,
+                        losses: Number.isFinite(data.losses) ? data.losses : 0,
+                        history: Array.isArray(data.history) ? data.history : [],
+                    },
+                    savedAt: data._savedAt || 0
+                };
+            } catch (err) {
+                console.warn('[TMA] localStorage read failed', err);
+                return null;
+            }
+        }
+
+        // ============================================================
+        // 3. HAPTIC FEEDBACK
+        // ============================================================
+        function hapticImpact(style = 'medium') {
+            if (isTelegram && tg?.HapticFeedback?.impactOccurred) {
+                try { tg.HapticFeedback.impactOccurred(style); } catch (_) {}
+            }
+        }
+        function hapticNotification(type) {
+            if (isTelegram && tg?.HapticFeedback?.notificationOccurred) {
+                try { tg.HapticFeedback.notificationOccurred(type); } catch (_) {}
+            }
+        }
+
+        // ============================================================
+        // 4. ЗВУКИ (Web Audio API — не требуют внешних файлов)
+        // ============================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx?.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            switch (type) {
+                case 'flip': {
+                    const bufferSize = ctx.sampleRate * 0.25;
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
+                    }
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1800, now);
+                    filter.Q.setValueAtTime(0.8, now);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                    noise.connect(filter).connect(gain).connect(ctx.destination);
+                    noise.start(now);
+                    break;
+                }
+                case 'win': {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.18, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+                        osc.connect(gain).connect(ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.5);
+                    });
+                    break;
+                }
+                case 'lose': {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.4);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                    break;
+                }
+            }
+        }
+
+        // ============================================================
+        // 5. СОСТОЯНИЕ ИГРЫ
+        // ============================================================
+        const DEFAULT_STATE = { balance: 1000, wins: 0, losses: 0, history: [] };
+        let state = { ...DEFAULT_STATE, history: [] };
+        let isFlipping = false;
+
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const statsDisplay   = document.getElementById('statsDisplay');
+        const historyList    = document.getElementById('historyList');
+        const betInput       = document.getElementById('betInput');
+        const flipBtn        = document.getElementById('flipBtn');
+        const refillBtn      = document.getElementById('refillBtn');
+        const resultText     = document.getElementById('resultText');
+        const coin           = document.getElementById('coin');
+        const coinScene      = document.getElementById('coinScene');
+        const btnHeads       = document.getElementById('btnHeads');
+        const btnTails       = document.getElementById('btnTails');
+        const soundToggle    = document.getElementById('soundToggle');
+
+        let selectedSide = 'heads';
+
+        // ============================================================
+        // 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ============================================================
+
+        /** Честный случайный бит через crypto.getRandomValues. */
+        function randomBit() {
+            const arr = new Uint8Array(1);
+            crypto.getRandomValues(arr);
+            return (arr[0] & 1) === 0 ? 'heads' : 'tails';
+        }
+
+        /** Отрисовка UI по текущему state. */
+        function render() {
+            balanceDisplay.textContent = state.balance;
+            statsDisplay.textContent = `${state.wins} / ${state.losses}`;
+
+            historyList.innerHTML = '';
+            const recent = state.history.slice(-10);
+            recent.forEach(item => {
+                const badge = document.createElement('span');
+                badge.className = `history-badge ${item.side}`;
+                badge.textContent = item.side === 'heads' ? 'О' : 'Р';
+                historyList.appendChild(badge);
+            });
+
+            if (state.balance <= 0) {
+                refillBtn.classList.add('visible');
+                flipBtn.disabled = true;
+            } else {
+                refillBtn.classList.remove('visible');
+                if (!isFlipping) flipBtn.disabled = false;
+            }
+        }
+
+        /** Синхронное сохранение текущего состояния. */
+        function persist() {
+            saveState(state);
+        }
+
+        // ============================================================
+        // 7. ПОДБРАСЫВАНИЕ
+        // ============================================================
+        async function flipCoin() {
+            if (isFlipping) return;
+
+            const bet = parseInt(betInput.value, 10);
+            if (!Number.isInteger(bet) || bet <= 0) {
+                resultText.textContent = 'Введите целую сумму ставки больше 0';
+                resultText.className = 'result-text lose';
+                hapticNotification('error');
+                return;
+            }
+            if (bet > state.balance) {
+                resultText.textContent = 'Ставка превышает баланс';
+                resultText.className = 'result-text lose';
+                hapticNotification('error');
+                return;
+            }
+
+            isFlipping = true;
+            flipBtn.disabled = true;
+            resultText.textContent = '';
+            resultText.className = 'result-text';
+
+            hapticImpact('medium');
+            playSound('flip');
+
+            const outcome = randomBit();
+            const win = outcome === selectedSide;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion) {
+                animateCoin(outcome);
+                await new Promise(r => setTimeout(r, 1700));
+            } else {
+                setCoinFace(outcome);
+                await new Promise(r => setTimeout(r, 150));
+            }
+
+            if (win) {
+                state.balance += bet;
+                state.wins += 1;
+                resultText.textContent = `🎉 Победа! Выпал ${outcome === 'heads' ? 'Орёл' : 'Решка'}. +${bet} 🪙`;
+                resultText.className = 'result-text win';
+                hapticNotification('success');
+                playSound('win');
+            } else {
+                state.balance -= bet;
+                state.losses += 1;
+                resultText.textContent = `😞 Увы, выпал ${outcome === 'heads' ? 'Орёл' : 'Решка'}. −${bet} 🪙`;
+                resultText.className = 'result-text lose';
+                hapticNotification('error');
+                playSound('lose');
+            }
+
+            state.history.push({ side: outcome, win });
+            if (state.history.length > 50) {
+                state.history = state.history.slice(-50);
+            }
+
+            // Синхронно сохраняем в localStorage ДО обновления UI —
+            // гарантирует сохранение даже при мгновенном закрытии TMA.
+            persist();
+            render();
+
+            isFlipping = false;
+            flipBtn.disabled = state.balance <= 0;
+        }
+
+        function animateCoin(outcome) {
+            coin.style.transition = 'none';
+            coin.style.transform = 'rotateY(0deg)';
+            void coin.offsetWidth;
+
+            const baseTurns = 4;
+            const targetAngle = outcome === 'heads' ? 0 : 180;
+            const finalAngle = baseTurns * 360 + targetAngle;
+
+            coin.style.transition = 'transform 1.6s cubic-bezier(0.2, 0.8, 0.3, 1)';
+            coin.style.transform = `rotateY(${finalAngle}deg)`;
+
+            coinScene.classList.add('flipping');
+            setTimeout(() => coinScene.classList.remove('flipping'), 1700);
+        }
+
+        function setCoinFace(outcome) {
+            coin.style.transition = 'none';
+            coin.style.transform = outcome === 'heads' ? 'rotateY(0deg)' : 'rotateY(180deg)';
+        }
+
+        // ============================================================
+        // 8. ОБРАБОТЧИКИ СОБЫТИЙ
+        // ============================================================
+        btnHeads.addEventListener('click', () => {
+            if (isFlipping) return;
+            selectedSide = 'heads';
+            btnHeads.classList.add('selected');
+            btnTails.classList.remove('selected');
+            hapticImpact('light');
         });
-      } else fromLocal();
-    } catch (e) { resolve(null); }
-  });
-}
 
-// ============================================================
-// STATE
-// ============================================================
-let state = null;
-
-function generateTenant(category) {
-  const cat = CATEGORIES[category];
-  const names = TENANT_NAMES[category];
-  const name = names[Math.floor(Math.random() * names.length)];
-  const requirements = {};
-  if (Math.random() < 0.25) requirements.minRep = 40 + Math.floor(Math.random() * 30);
-  return {
-    id: 't' + Math.random().toString(36).slice(2, 9),
-    name: name, category: category,
-    baseRent: Math.round(cat.baseRent * (0.8 + Math.random() * 0.4)),
-    baseTraffic: Math.round(cat.baseTraffic * (0.8 + Math.random() * 0.4)),
-    revenueShare: cat.revenueShare, term: cat.term, requirements: requirements,
-  };
-}
-
-function generateOffers() {
-  const count = BALANCE.OFFERS_MIN + Math.floor(Math.random() * (BALANCE.OFFERS_MAX - BALANCE.OFFERS_MIN + 1));
-  const cats = Object.keys(CATEGORIES);
-  const offers = [];
-  for (let i = 0; i < count; i++) {
-    const cat = cats[Math.floor(Math.random() * cats.length)];
-    const t = generateTenant(cat);
-    t.id = 'o' + Math.random().toString(36).slice(2, 9);
-    offers.push(t);
-  }
-  return offers;
-}
-
-function generateLeaderboard() {
-  return BOT_POOL.map(function (bot, i) {
-    const greed = LEADERBOARD.BOT_GREED_MIN +
-      (i / Math.max(1, BOT_POOL.length - 1)) * (LEADERBOARD.BOT_GREED_MAX - LEADERBOARD.BOT_GREED_MIN);
-    const startVal = LEADERBOARD.BOT_START_MIN +
-      Math.random() * (LEADERBOARD.BOT_START_MAX - LEADERBOARD.BOT_START_MIN);
-    return {
-      id: 'bot' + i, name: bot.name, emoji: bot.emoji,
-      valuation: Math.round(startVal), greed: greed,
-    };
-  });
-}
-
-function createInitialState() {
-  const floors = [{
-    slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
-  }];
-  const initialTenant = generateTenant('Еда');
-  initialTenant.daysLeft = initialTenant.term;
-  initialTenant.satisfaction = 70;
-  initialTenant.rentMultiplier = 1.0;
-  floors[0].slots[0].tenant = initialTenant;
-
-  const s = {
-    day: 1, money: BALANCE.START_MONEY, reputation: BALANCE.START_REP,
-    floors: floors, offers: [],
-    demand: { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 },
-    competitor: { reputation: 50, adDays: 0 },
-    loan: { amount: 0 },
-    upgrades: { parking: 0, foodcourt: 0, cinema: 0, security: 0, greenenergy: 0 },
-    marketingDays: 0, boosts: [], event: null,
-    nextEventDay: BALANCE.EVENT_FIRST_DAY, bankruptDays: 0,
-    won: false, winShown: false, winReason: null,
-    lastReport: null, activeTab: 'overview',
-    // New fields
-    leaderboard: generateLeaderboard(),
-    stats: { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 },
-    crystals: 0, achievements: {},
-    lastRewardClaim: null, rewardStreak: 0,
-    soundEnabled: true, lastIncomes: [], goldTheme: false,
-  };
-  s.offers = generateOffers();
-  return s;
-}
-
-// ============================================================
-// HELPERS
-// ============================================================
-function fmtMoney(n) {
-  const v = Math.round(n);
-  const sign = v < 0 ? '−' : '';
-  const abs = Math.abs(v);
-  const s = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return sign + s + ' ₽';
-}
-
-function countTenants() {
-  let c = 0;
-  for (const floor of state.floors) for (const slot of floor.slots) if (slot.tenant) c++;
-  return c;
-}
-
-function getAllTenants() {
-  const list = [];
-  for (const floor of state.floors) for (const slot of floor.slots) if (slot.tenant) list.push(slot.tenant);
-  return list;
-}
-
-function hasCategory(cat) {
-  for (const floor of state.floors) for (const slot of floor.slots)
-    if (slot.tenant && slot.tenant.category === cat) return true;
-  return false;
-}
-
-function getFreeSlots() {
-  const res = [];
-  state.floors.forEach(function (floor, fi) {
-    floor.slots.forEach(function (slot, si) { if (!slot.tenant) res.push({ floor: fi, slot: si }); });
-  });
-  return res;
-}
-
-function getValuation() {
-  let val = state.money;
-  for (let i = 0; i < state.floors.length; i++) {
-    val += BALANCE.FLOOR_COST_BASE * Math.pow(i + 1, BALANCE.FLOOR_COST_EXP);
-  }
-  for (const floor of state.floors) {
-    const extra = floor.slots.length - BALANCE.BASE_SLOTS;
-    if (extra > 0) val += extra * 40000;
-  }
-  val += state.reputation * 2500;
-  for (const floor of state.floors) for (const slot of floor.slots)
-    if (slot.tenant) val += slot.tenant.baseRent * 3;
-  return Math.round(val);
-}
-
-function getAvailableLoan() {
-  const netWorth = getValuation() - state.loan.amount;
-  const maxTotalDebt = Math.round(netWorth * BALANCE.LOAN_LIMIT_RATIO);
-  return Math.max(0, maxTotalDebt - state.loan.amount);
-}
-
-function satColor(s) {
-  if (s >= 70) return 'var(--success)';
-  if (s >= 40) return 'var(--warning)';
-  return 'var(--danger)';
-}
-
-function isBankrupt() {
-  return state.bankruptDays >= BALANCE.BANKRUPT_DAYS && state.money < BALANCE.BANKRUPT_LIMIT;
-}
-
-function isModalOpen() {
-  const m = document.getElementById('modal');
-  return m && m.classList.contains('open');
-}
-
-// ============================================================
-// LEADERBOARD
-// ============================================================
-function advanceLeaderboard() {
-  if (!Array.isArray(state.leaderboard)) return;
-  for (const bot of state.leaderboard) {
-    const base = LEADERBOARD.BOT_DAILY_MIN +
-      Math.random() * (LEADERBOARD.BOT_DAILY_MAX - LEADERBOARD.BOT_DAILY_MIN);
-    const gain = base * bot.greed;
-    if (Math.random() < LEADERBOARD.BOT_BAD_DAY_CHANCE) {
-      bot.valuation = Math.max(100000, bot.valuation - gain * 0.5);
-    } else {
-      bot.valuation += gain;
-    }
-  }
-}
-
-function getLeaderboardWithPlayer() {
-  const list = (state.leaderboard || []).map(function (b) {
-    return { id: b.id, name: b.name, emoji: b.emoji, valuation: b.valuation, isPlayer: false };
-  });
-  list.push({ id: 'player', name: 'Вы', emoji: '⭐', valuation: getValuation(), isPlayer: true });
-  list.sort(function (a, b) { return b.valuation - a.valuation; });
-  return list;
-}
-
-function getCurrentRank() {
-  const board = getLeaderboardWithPlayer();
-  const idx = board.findIndex(function (e) { return e.isPlayer; });
-  return idx >= 0 ? idx + 1 : board.length;
-}
-
-function updatePersonalStats() {
-  if (!state.stats) state.stats = { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
-  const val = getValuation();
-  if (val > state.stats.bestValuation) state.stats.bestValuation = val;
-  const rank = getCurrentRank();
-  if (state.stats.bestRank === null || rank < state.stats.bestRank) state.stats.bestRank = rank;
-}
-
-// ============================================================
-// ACHIEVEMENTS
-// ============================================================
-function checkAchievements() {
-  if (!state.achievements) state.achievements = {};
-  for (const ach of ACHIEVEMENTS) {
-    if (state.achievements[ach.id]) continue;
-    try {
-      if (ach.check(state)) {
-        state.achievements[ach.id] = Date.now();
-        state.crystals = (state.crystals || 0) + ach.reward;
-        showAchievementToast(ach);
-        playSound('achievement');
-        saveGame();
-      }
-    } catch (e) {}
-  }
-}
-
-function showAchievementToast(ach) {
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.innerHTML = '<div style="font-size:24px;">' + ach.icon + '</div>' +
-    '<div class="toast-title">' + ach.name + '</div>' +
-    '<div class="muted small">+' + ach.reward + ' 💎</div>';
-  document.body.appendChild(el);
-  requestAnimationFrame(function () { el.classList.add('show'); });
-  setTimeout(function () {
-    el.classList.remove('show');
-    setTimeout(function () { el.remove(); }, 400);
-  }, 3000);
-}
-
-// ============================================================
-// DAILY REWARDS
-// ============================================================
-function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-
-function yesterdayStr() {
-  const d = new Date(Date.now() - 86400000);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-
-function checkDailyReward() {
-  if (state.lastRewardClaim === todayStr()) return;
-  setTimeout(showDailyRewardModal, 400);
-}
-
-function showDailyRewardModal() {
-  const today = todayStr();
-  if (state.lastRewardClaim === today) return;
-
-  const isConsecutive = state.lastRewardClaim === yesterdayStr();
-  const nextStreak = isConsecutive ? (state.rewardStreak || 0) + 1 : 1;
-  const dayNum = Math.min(nextStreak, 7);
-  const reward = DAILY_REWARDS[dayNum - 1];
-
-  let html = '<h2>🎁 Ежедневная награда</h2>';
-  html += '<p>Заходите каждый день — награда растёт!</p>';
-  html += '<div class="reward-grid">';
-  for (let i = 1; i <= 7; i++) {
-    const r = DAILY_REWARDS[i - 1];
-    let cls = 'reward-day';
-    if (i < dayNum) cls += ' done';
-    else if (i === dayNum) cls += ' current';
-    const icon = i < dayNum ? '✓' : '🎁';
-    html += '<div class="' + cls + '">' +
-      '<div class="reward-day-num">' + i + '</div>' +
-      '<div class="reward-day-icon">' + icon + '</div>' +
-      '<div class="reward-day-amt">' + Math.round(r.money / 1000) + 'к</div>' +
-      '</div>';
-  }
-  html += '</div>';
-  html += '<div class="card" style="text-align:center;">' +
-    '<div class="muted small">' + (isConsecutive ? 'Серия ' + nextStreak + ' дн.' : 'Новая серия') + '</div>' +
-    '<div style="font-size:20px; font-weight:700; margin:6px 0;">' + fmtMoney(reward.money) + '</div>' +
-    '<div style="font-size:14px; color: var(--accent);">+' + reward.crystals + ' 💎</div>' +
-    '</div>';
-  html += '<button class="btn full" style="padding:14px; font-size:15px;" onclick="claimDailyReward()">Забрать</button>';
-  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Позже</button>';
-  openModal(html);
-}
-
-function claimDailyReward() {
-  const today = todayStr();
-  if (state.lastRewardClaim === today) { closeModal(); return; }
-  const isConsecutive = state.lastRewardClaim === yesterdayStr();
-  state.rewardStreak = isConsecutive ? (state.rewardStreak || 0) + 1 : 1;
-  const dayNum = Math.min(state.rewardStreak, 7);
-  const reward = DAILY_REWARDS[dayNum - 1];
-  state.money += reward.money;
-  state.crystals = (state.crystals || 0) + reward.crystals;
-  state.lastRewardClaim = today;
-  playSound('success');
-  hapticNotify('success');
-  saveGame();
-  closeModal();
-  checkAchievements();
-  render();
-}
-
-// ============================================================
-// SHOP
-// ============================================================
-function showShopModal() {
-  let html = '<h2>🛒 Магазин</h2>';
-  html += '<div class="row" style="margin-bottom:8px;"><span>Ваши кристаллы</span><span class="bold" style="font-size:16px;">' + (state.crystals || 0) + ' 💎</span></div>';
-  html += '<div class="hint">Кристаллы даются за достижения и ежедневные награды. Реальные Telegram Stars подключаются отдельно (см. документацию).</div>';
-  html += '<div class="card">';
-  for (const item of SHOP_ITEMS) {
-    const owned = item.once && state[item.id.replace('_theme', 'Theme')] === true;
-    const bought = item.id === 'gold_theme' && state.goldTheme;
-    const canAfford = (state.crystals || 0) >= item.cost;
-    html += '<div class="shop-item">' +
-      '<div class="shop-icon">' + item.icon + '</div>' +
-      '<div class="shop-info">' +
-        '<div class="shop-name">' + item.name + '</div>' +
-        '<div class="shop-desc">' + item.desc + '</div>' +
-      '</div>' +
-      (bought
-        ? '<span class="muted small">Куплено</span>'
-        : '<button class="btn" style="padding:6px 10px; font-size:12px;" onclick="buyShopItem(\'' + item.id + '\')"' + (canAfford ? '' : ' disabled') + '>' + item.cost + ' 💎</button>'
-      ) +
-      '</div>';
-  }
-  html += '</div>';
-  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
-  openModal(html);
-}
-
-function buyShopItem(id) {
-  const item = SHOP_ITEMS.find(function (i) { return i.id === id; });
-  if (!item) return;
-  if (item.id === 'gold_theme' && state.goldTheme) return;
-  if ((state.crystals || 0) < item.cost) return;
-  state.crystals -= item.cost;
-  try { item.action(state); } catch (e) {}
-  if (item.id === 'gold_theme') applyGoldTheme();
-  playSound('success');
-  hapticNotify('success');
-  saveGame();
-  closeModal();
-  checkAchievements();
-  render();
-}
-
-// ============================================================
-// SIMULATION
-// ============================================================
-function simulateDay() {
-  const report = {
-    day: state.day,
-    rentIncome: 0, shareIncome: 0, parkingIncome: 0, totalIncome: 0,
-    utilities: 0, staff: 0, maintenance: 0, interest: 0, totalExpenses: 0,
-    netProfit: 0, moneyBefore: state.money, moneyAfter: 0,
-    events: [], leftTenants: [],
-  };
-
-  const wasWon = state.won;
-  const wasBankrupt = state.bankruptDays >= BALANCE.BANKRUPT_DAYS;
-
-  const hasFood = hasCategory('Еда');
-  const hasEnt = hasCategory('Развлечения');
-  const hasFashion = hasCategory('Мода');
-  const hasElec = hasCategory('Электроника');
-
-  let trafficMult = 1.0;
-  trafficMult += (state.reputation - 50) * 0.005;
-  trafficMult += state.upgrades.parking * 0.05;
-  trafficMult += (state.floors.length - 1) * 0.03;
-  if (state.marketingDays > 0) trafficMult += 0.20;
-  if (state.competitor.adDays > 0) trafficMult -= 0.10;
-  if (hasFood && hasEnt) trafficMult += 0.15;
-  for (const boost of state.boosts) {
-    if (boost.type === 'traffic') trafficMult += boost.amount;
-  }
-  trafficMult = Math.max(0.5, Math.min(2.5, trafficMult));
-
-  let checkMult = 1.0;
-  if (hasFashion && hasElec) checkMult += 0.10;
-
-  let incomeMult = 1.0;
-  for (const boost of state.boosts) {
-    if (boost.type === 'income') incomeMult *= boost.amount;
-  }
-
-  for (const floor of state.floors) {
-    for (const slot of floor.slots) {
-      const t = slot.tenant;
-      if (!t) continue;
-      const demand = state.demand[t.category] || 1.0;
-      const satFactor = (t.satisfaction + 50) / 100;
-
-      let satDelta = 0;
-      satDelta -= (t.rentMultiplier - 1.0) * 40;
-      satDelta += (trafficMult - 1.0) * 15;
-      satDelta += (state.reputation - 50) * 0.15;
-      satDelta -= 2;
-      if (state.marketingDays > 0) satDelta += 5;
-      if (t.category === 'Еда' && state.upgrades.foodcourt > 0) satDelta += state.upgrades.foodcourt * 3;
-      if (t.category === 'Развлечения' && state.upgrades.cinema > 0) satDelta += state.upgrades.cinema * 3;
-      satDelta += (demand - 1.0) * 10;
-
-      t.satisfaction = Math.max(0, Math.min(100, t.satisfaction + satDelta));
-
-      const rentIncome = t.baseRent * t.rentMultiplier * (0.7 + 0.3 * demand);
-      report.rentIncome += rentIncome;
-
-      const tenantTraffic = t.baseTraffic * demand * satFactor * trafficMult;
-      const shareIncome = tenantTraffic * BALANCE.AVG_CHECK * t.revenueShare * checkMult;
-      report.shareIncome += shareIncome;
-
-      t.daysLeft -= 1;
-      if (t.daysLeft <= 0) {
-        report.leftTenants.push({ name: t.name, reason: 'Договор истёк' });
-        slot.tenant = null;
-      } else if (t.satisfaction < 20 && Math.random() < 0.2) {
-        report.leftTenants.push({ name: t.name, reason: 'Низкая удовлетворённость' });
-        slot.tenant = null;
-      }
-    }
-  }
-
-  report.parkingIncome = state.upgrades.parking * BALANCE.PARKING_INCOME_PER_LEVEL;
-  report.totalIncome = (report.rentIncome + report.shareIncome + report.parkingIncome) * incomeMult;
-
-  const floorsCount = state.floors.length;
-  const tenantsCount = countTenants();
-
-  let utilitiesMult = 1.0;
-  for (const boost of state.boosts) {
-    if (boost.type === 'utilities') utilitiesMult *= (1 - boost.amount);
-  }
-  utilitiesMult *= (1 - state.upgrades.greenenergy * 0.10);
-  report.utilities = (2500 + 800 * floorsCount) * utilitiesMult;
-  report.staff = 5000 + 2000 * floorsCount;
-  report.maintenance = 1000 + 300 * tenantsCount;
-  report.interest = state.loan.amount * BALANCE.LOAN_DAILY_RATE;
-  report.totalExpenses = report.utilities + report.staff + report.maintenance + report.interest;
-  report.netProfit = report.totalIncome - report.totalExpenses;
-
-  state.money += report.netProfit;
-
-  // Reputation
-  let repDelta = 0;
-  for (const floor of state.floors) for (const slot of floor.slots) {
-    if (slot.tenant) {
-      if (slot.tenant.satisfaction > 70) repDelta += 0.3;
-      else if (slot.tenant.satisfaction < 30) repDelta -= 0.3;
-    }
-  }
-  repDelta += state.upgrades.security * 0.5;
-  repDelta -= 0.2;
-  state.reputation = Math.max(0, Math.min(100, state.reputation + repDelta));
-
-  // Demand
-  for (const cat in state.demand) {
-    const change = (Math.random() - 0.5) * 0.2;
-    state.demand[cat] = Math.max(0.6, Math.min(1.5, state.demand[cat] + change));
-  }
-
-  // Competitor
-  if (state.competitor.adDays > 0) state.competitor.adDays -= 1;
-  if (Math.random() < 0.15) {
-    state.competitor.adDays = 3;
-    report.events.push('Конкурент запустил рекламную кампанию (−10% трафика).');
-  }
-  state.competitor.reputation = Math.min(100, state.competitor.reputation + 0.5);
-
-  // Decrement marketing & boosts
-  if (state.marketingDays > 0) state.marketingDays -= 1;
-  state.boosts = state.boosts.filter(function (b) { b.daysLeft -= 1; return b.daysLeft > 0; });
-
-  // Events
-  state.event = null;
-  if (state.day >= state.nextEventDay) {
-    const tpl = EVENT_TEMPLATES[Math.floor(Math.random() * EVENT_TEMPLATES.length)];
-    state.event = JSON.parse(JSON.stringify(tpl));
-    state.nextEventDay = state.day + BALANCE.EVENT_GAP_MIN +
-      Math.floor(Math.random() * (BALANCE.EVENT_GAP_MAX - BALANCE.EVENT_GAP_MIN + 1));
-  }
-
-  // Offers
-  state.offers = generateOffers();
-
-  // Leaderboard
-  advanceLeaderboard();
-
-  state.day += 1;
-
-  // Bankruptcy
-  if (state.money < BALANCE.BANKRUPT_LIMIT) state.bankruptDays += 1;
-  else state.bankruptDays = 0;
-
-  // Bankruptcy counter (achievements/stats)
-  if (!wasBankrupt && state.bankruptDays >= BALANCE.BANKRUPT_DAYS) {
-    state.stats.bankruptcies = (state.stats.bankruptcies || 0) + 1;
-  }
-
-  // Win check
-  const valuation = getValuation();
-  if (!state.won) {
-    if (valuation >= BALANCE.TARGET_VALUATION) {
-      state.won = true; state.winReason = 'valuation';
-    } else if (state.day - 1 >= BALANCE.TARGET_DAYS && state.reputation >= BALANCE.TARGET_REP) {
-      state.won = true; state.winReason = 'days';
-    }
-    if (state.won && !wasWon) {
-      state.winShown = false;
-      state.stats.wins = (state.stats.wins || 0) + 1;
-    }
-  }
-
-  // Track income history
-  if (!Array.isArray(state.lastIncomes)) state.lastIncomes = [];
-  state.lastIncomes.push(Math.round(report.netProfit));
-  if (state.lastIncomes.length > 10) state.lastIncomes.shift();
-
-  updatePersonalStats();
-
-  report.moneyAfter = state.money;
-  report.valuation = valuation;
-  state.lastReport = report;
-  checkAchievements();
-  saveGame();
-  return report;
-}
-
-// ============================================================
-// MODAL
-// ============================================================
-let modalCloseCallback = null;
-
-function openModal(html, onClose) {
-  modalCloseCallback = onClose || null;
-  const m = document.getElementById('modal');
-  m.innerHTML = '<div class="modal-content">' + html + '</div>';
-  m.classList.add('open');
-  updateMainButton();
-}
-
-function closeModal() {
-  const m = document.getElementById('modal');
-  m.classList.remove('open');
-  const cb = modalCloseCallback;
-  modalCloseCallback = null;
-  if (cb) cb();
-  render();
-  updateMainButton();
-}
-
-// ============================================================
-// RENDERING
-// ============================================================
-function render() {
-  renderTopbar();
-  renderContent();
-  renderNav();
-  updateMainButton();
-}
-
-function renderTopbar() {
-  const val = getValuation();
-  const winBadge = state.won ? ' <span class="win-badge">🏆</span>' : '';
-  const crystalsBadge = state.crystals > 0 ? ' 💎' : '';
-  document.getElementById('topbar').innerHTML =
-    '<div class="top-item"><span class="top-label">День' + winBadge + '</span><span class="top-value">' + state.day + '</span></div>' +
-    '<div class="top-item"><span class="top-label">Деньги</span><span class="top-value">' + fmtMoney(state.money) + '</span></div>' +
-    '<div class="top-item"><span class="top-label">Репутация</span><span class="top-value">' + Math.round(state.reputation) + '</span></div>' +
-    '<div class="top-item"><span class="top-label">Оценка' + crystalsBadge + '</span><span class="top-value">' + fmtMoney(val) + '</span></div>';
-}
-
-function renderNav() {
-  const tabs = [
-    { id: 'overview',    emoji: '🏠', label: 'Обзор' },
-    { id: 'mall',        emoji: '🏢', label: 'ТЦ' },
-    { id: 'tenants',     emoji: '🤝', label: 'Аренда' },
-    { id: 'market',      emoji: '📊', label: 'Рынок' },
-    { id: 'finance',     emoji: '💰', label: 'Финансы' },
-    { id: 'invest',      emoji: '📈', label: 'Инвест' },
-    { id: 'leaderboard', emoji: '🏆', label: 'Топ' },
-  ];
-  document.getElementById('nav').innerHTML = tabs.map(function (t) {
-    return '<button class="nav-btn' + (state.activeTab === t.id ? ' active' : '') + '" onclick="switchTab(\'' + t.id + '\')">' +
-      '<span class="emoji">' + t.emoji + '</span><span>' + t.label + '</span></button>';
-  }).join('');
-}
-
-function renderContent() {
-  const el = document.getElementById('content');
-  let html = '';
-  switch (state.activeTab) {
-    case 'overview':    html = renderOverview(); break;
-    case 'mall':        html = renderMall(); break;
-    case 'tenants':     html = renderTenants(); break;
-    case 'market':      html = renderMarket(); break;
-    case 'finance':     html = renderFinance(); break;
-    case 'invest':      html = renderInvest(); break;
-    case 'leaderboard': html = renderLeaderboard(); break;
-    default:            html = renderOverview();
-  }
-  el.innerHTML = html;
-  el.scrollTop = 0;
-}
-
-function renderOverview() {
-  const val = getValuation();
-  const goalPct = Math.min(100, (val / BALANCE.TARGET_VALUATION) * 100);
-  const tenants = countTenants();
-  const free = getFreeSlots().length;
-
-  let html = '';
-
-  // Daily reward button
-  const rewardAvailable = state.lastRewardClaim !== todayStr();
-  if (rewardAvailable) {
-    html += '<button class="btn full" style="margin-bottom:8px; padding:12px; font-size:14px; background: var(--warning); color: #fff;" onclick="showDailyRewardModal()">🎁 Ежедневная награда доступна!</button>';
-  }
-
-  html += '<div class="card"><h3>🎯 Цель</h3>' +
-    '<div class="row"><span>Оценка бизнеса</span><span class="bold">' + fmtMoney(val) + '</span></div>' +
-    '<div class="row"><span>Цель</span><span class="bold">' + fmtMoney(BALANCE.TARGET_VALUATION) + '</span></div>' +
-    '<div class="bar"><div class="bar-fill" style="width:' + goalPct + '%"></div></div>' +
-    '<div class="muted">Или продержаться ' + BALANCE.TARGET_DAYS + ' дней с репутацией ' + BALANCE.TARGET_REP + '+</div></div>';
-
-  html += '<div class="card"><h3>📊 Сводка</h3>' +
-    '<div class="row"><span>Арендаторов</span><span>' + tenants + '</span></div>' +
-    '<div class="row"><span>Свободных слотов</span><span>' + free + '</span></div>' +
-    '<div class="row"><span>Этажей</span><span>' + state.floors.length + ' / ' + BALANCE.MAX_FLOORS + '</span></div>' +
-    '<div class="row"><span>Кредит</span><span>' + fmtMoney(state.loan.amount) + '</span></div>' +
-    '<div class="row"><span>Кристаллы</span><span>' + (state.crystals || 0) + ' 💎</span></div></div>';
-
-  if (state.lastReport) {
-    const r = state.lastReport;
-    const sign = r.netProfit >= 0 ? '+' : '';
-    const color = r.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
-    html += '<div class="card"><h3>📋 Прошлый день</h3>' +
-      '<div class="row"><span>Доход</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
-      '<div class="row"><span>Расход</span><span>−' + fmtMoney(r.totalExpenses) + '</span></div>' +
-      '<div class="row bold"><span>Прибыль</span><span style="color:' + color + '">' + sign + fmtMoney(r.netProfit) + '</span></div></div>';
-  }
-
-  // Achievements progress
-  const achTotal = ACHIEVEMENTS.length;
-  const achDone = Object.keys(state.achievements || {}).length;
-  html += '<div class="card">' +
-    '<div class="row"><span><b>🏅 Достижения</b></span><span class="muted">' + achDone + ' / ' + achTotal + '</span></div>' +
-    '<div class="bar"><div class="bar-fill" style="width:' + (achDone / achTotal * 100) + '%"></div></div>' +
-    '<button class="btn secondary full" style="margin-top:6px; padding:6px;" onclick="showAchievementsModal()">Посмотреть</button>' +
-    '</div>';
-
-  html += '<div class="hint">💡 Совет: подписывайте арендаторов, стройте этажи и следите за рынком.</div>';
-
-  if (isBankrupt()) {
-    html += '<button class="btn danger full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="showGameOverModal()">💀 Банкротство</button>';
-  } else if (state.event) {
-    html += '<button class="btn full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="showEventModal()">🎲 Решить событие</button>';
-  } else {
-    html += '<button class="btn full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="endDay()">🌙 Завершить день</button>';
-  }
-
-  return html;
-}
-
-function renderMall() {
-  let html = '';
-
-  if (state.floors.length < BALANCE.MAX_FLOORS) {
-    const nextNum = state.floors.length + 1;
-    const cost = Math.round(BALANCE.FLOOR_COST_BASE * Math.pow(nextNum, BALANCE.FLOOR_COST_EXP));
-    html += '<button class="btn full" style="margin-bottom:8px;" onclick="buildFloor()">🏗️ Построить этаж ' + nextNum + ' — ' + fmtMoney(cost) + '</button>';
-  } else {
-    html += '<div class="card"><div class="muted" style="text-align:center;">Достигнут максимум этажей</div></div>';
-  }
-
-  state.floors.forEach(function (floor, fi) {
-    html += '<div class="floor"><div class="floor-header"><span class="bold">Этаж ' + (fi + 1) + '</span>';
-    if (floor.slots.length < BALANCE.MAX_SLOTS_PER_FLOOR) {
-      const cost = BALANCE.SLOT_COST_BASE + floor.slots.length * BALANCE.SLOT_COST_STEP;
-      html += '<button class="btn secondary" style="padding:4px 8px; font-size:11px;" onclick="expandFloor(' + fi + ')">+ Слот (' + fmtMoney(cost) + ')</button>';
-    }
-    html += '</div><div class="slot-grid">';
-
-    floor.slots.forEach(function (slot, si) {
-      if (slot.tenant) {
-        const t = slot.tenant;
-        const cat = CATEGORIES[t.category];
-        const emoji = cat ? cat.emoji : '🏪';
-        html += '<div class="slot filled" onclick="openTenantInfo(' + fi + ',' + si + ')">' +
-          '<div style="font-size:18px; line-height:1;">' + emoji + '</div>' +
-          '<div class="small" style="font-weight:600; margin-top:2px;">' + t.name + '</div>' +
-          '<div class="muted" style="font-size:9px;">' + t.category + '</div>' +
-          '<div class="sat-bar"><div class="sat-fill" style="width:' + t.satisfaction + '%; background:' + satColor(t.satisfaction) + '"></div></div>' +
-          '</div>';
-      } else {
-        html += '<div class="slot"><div style="font-size:18px; line-height:1;">➕</div><div class="muted">Свободно</div></div>';
-      }
-    });
-
-    html += '</div></div>';
-  });
-
-  return html;
-}
-
-function renderTenants() {
-  let html = '';
-  const active = [];
-  state.floors.forEach(function (floor, fi) {
-    floor.slots.forEach(function (slot, si) {
-      if (slot.tenant) active.push({ floor: fi, slot: si, tenant: slot.tenant });
-    });
-  });
-
-  html += '<div class="card"><h3>🤝 Активные арендаторы (' + active.length + ')</h3>';
-  if (active.length === 0) html += '<div class="empty">Нет активных арендаторов</div>';
-  else {
-    active.forEach(function (item) {
-      const t = item.tenant;
-      const cat = CATEGORIES[t.category];
-      const emoji = cat ? cat.emoji : '🏪';
-      html += '<div class="tenant-item">' +
-        '<div class="row"><span><b>' + emoji + ' ' + t.name + '</b></span><span class="muted">' + t.category + '</span></div>' +
-        '<div class="row small"><span>Аренда: ' + fmtMoney(t.baseRent * t.rentMultiplier) + '/день</span><span>Дней: ' + t.daysLeft + '</span></div>' +
-        '<div class="small">Удовлетворённость: ' + Math.round(t.satisfaction) + '%</div>' +
-        '<div class="sat-bar"><div class="sat-fill" style="width:' + t.satisfaction + '%; background:' + satColor(t.satisfaction) + '"></div></div>' +
-        '<button class="btn secondary" style="padding:4px 8px; font-size:11px; margin-top:4px;" onclick="terminateContract(' + item.floor + ',' + item.slot + ')">Расторгнуть</button>' +
-        '</div>';
-    });
-  }
-  html += '</div>';
-
-  html += '<div class="card"><h3>📨 Предложения рынка (' + state.offers.length + ')</h3>';
-  if (state.offers.length === 0) html += '<div class="empty">Предложения появятся завтра</div>';
-  else {
-    state.offers.forEach(function (offer) {
-      const cat = CATEGORIES[offer.category];
-      const emoji = cat ? cat.emoji : '🏪';
-      const req = offer.requirements && offer.requirements.minRep;
-      const reqOk = !req || state.reputation >= req;
-      html += '<div class="offer-item">' +
-        '<div class="row"><span><b>' + emoji + ' ' + offer.name + '</b></span><span class="muted">' + offer.category + '</span></div>' +
-        '<div class="row small"><span>Трафик: ' + offer.baseTraffic + '</span><span>Аренда: ' + fmtMoney(offer.baseRent) + '/день</span></div>' +
-        '<div class="row small"><span>Срок: ' + offer.term + ' дн.</span><span>Доля: ' + (offer.revenueShare * 100).toFixed(1) + '%</span></div>' +
-        (req ? '<div class="small" style="color:' + (reqOk ? 'var(--success)' : 'var(--danger)') + ';">Требование: репутация ' + req + '+</div>' : '') +
-        '<button class="btn" style="padding:5px 10px; font-size:12px; margin-top:4px;" onclick="openOfferModal(\'' + offer.id + '\')"' + (reqOk ? '' : ' disabled') + '>Подписать</button>' +
-        '</div>';
-    });
-  }
-  html += '</div>';
-
-  return html;
-}
-
-function renderMarket() {
-  let html = '';
-
-  html += '<div class="card"><h3>📈 Спрос по категориям</h3>';
-  for (const cat in state.demand) {
-    const c = CATEGORIES[cat];
-    if (!c) continue;
-    const val = state.demand[cat];
-    const pct = Math.round(((val - 0.6) / 0.9) * 100);
-    const color = val >= 1.2 ? 'var(--success)' : val >= 0.9 ? 'var(--accent)' : 'var(--danger)';
-    html += '<div class="row"><span>' + c.emoji + ' ' + cat + '</span><span class="bold">' + val.toFixed(2) + 'x</span></div>' +
-      '<div class="bar"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%; background:' + color + '"></div></div>';
-  }
-  html += '</div>';
-
-  const comp = state.competitor;
-  html += '<div class="card"><h3>🏢 Конкурент — «МегаМолл»</h3>' +
-    '<div class="row"><span>Репутация</span><span>' + Math.round(comp.reputation) + '</span></div>' +
-    '<div class="row"><span>Активная реклама</span><span>' + (comp.adDays > 0 ? 'Да (' + comp.adDays + ' дн.)' : 'Нет') + '</span></div>' +
-    '<div class="hint">Конкурент может запускать рекламу, снижая ваш трафик на 10%.</div></div>';
-
-  html += '<div class="card"><h3>📰 События</h3>' +
-    '<div class="small">Следующее событие: день ' + state.nextEventDay + '</div>' +
-    '<div class="hint">Раз в ' + BALANCE.EVENT_GAP_MIN + '–' + BALANCE.EVENT_GAP_MAX + ' дней происходит событие с выбором.</div></div>';
-
-  return html;
-}
-
-function renderIncomeChart() {
-  const incomes = state.lastIncomes || [];
-  if (incomes.length < 2) return '<div class="empty">График появится после 2 дней</div>';
-  const w = 300, h = 70, pad = 12;
-  const max = Math.max.apply(null, incomes.concat([1]));
-  const step = (w - 2 * pad) / (incomes.length - 1);
-  const points = incomes.map(function (v, i) {
-    const x = pad + i * step;
-    const y = h - pad - (Math.max(0, v) / max) * (h - 2 * pad);
-    return x.toFixed(1) + ',' + y.toFixed(1);
-  }).join(' ');
-  const lastVal = incomes[incomes.length - 1];
-  const color = lastVal >= 0 ? 'var(--success)' : 'var(--danger)';
-  return '<svg viewBox="0 0 ' + w + ' ' + h + '">' +
-    '<polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<text x="' + pad + '" y="' + (h - 2) + '" fill="var(--muted)" font-size="9">последние ' + incomes.length + ' дн.</text>' +
-    '<text x="' + (w - pad) + '" y="10" fill="var(--muted)" font-size="9" text-anchor="end">max ' + fmtMoney(max) + '</text>' +
-    '</svg>';
-}
-
-function renderFinance() {
-  let html = '';
-
-  if (state.lastReport) {
-    const r = state.lastReport;
-    const color = r.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
-    html += '<div class="card"><h3>📋 Отчёт за день ' + r.day + '</h3>' +
-      '<div class="row"><span>Аренда</span><span>' + fmtMoney(r.rentIncome) + '</span></div>' +
-      '<div class="row"><span>Доля с выручки</span><span>' + fmtMoney(r.shareIncome) + '</span></div>' +
-      '<div class="row"><span>Парковка</span><span>' + fmtMoney(r.parkingIncome) + '</span></div>' +
-      '<div class="row bold"><span>Доход</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
-      '<div class="row"><span>Коммунальные</span><span>−' + fmtMoney(r.utilities) + '</span></div>' +
-      '<div class="row"><span>Персонал</span><span>−' + fmtMoney(r.staff) + '</span></div>' +
-      '<div class="row"><span>Обслуживание</span><span>−' + fmtMoney(r.maintenance) + '</span></div>' +
-      '<div class="row"><span>Проценты</span><span>−' + fmtMoney(r.interest) + '</span></div>' +
-      '<div class="row bold"><span>Расходы</span><span>−' + fmtMoney(r.totalExpenses) + '</span></div>' +
-      '<div class="row bold"><span>Прибыль</span><span style="color:' + color + '">' + (r.netProfit >= 0 ? '+' : '') + fmtMoney(r.netProfit) + '</span></div></div>';
-  } else {
-    html += '<div class="card"><div class="empty">Отчёт появится после первого дня</div></div>';
-  }
-
-  // Chart
-  html += '<div class="card"><h3>📈 Динамика прибыли</h3>' +
-    '<div class="chart-wrap">' + renderIncomeChart() + '</div></div>';
-
-  const available = getAvailableLoan();
-  html += '<div class="card"><h3>🏦 Кредит</h3>' +
-    '<div class="row"><span>Текущий долг</span><span class="bold">' + fmtMoney(state.loan.amount) + '</span></div>' +
-    '<div class="row"><span>Доступно ещё</span><span>' + fmtMoney(available) + '</span></div>' +
-    '<div class="row"><span>Ставка</span><span>' + (BALANCE.LOAN_DAILY_RATE * 100).toFixed(1) + '%/день</span></div>' +
-    '<div class="row"><span>Проценты/день</span><span>' + fmtMoney(state.loan.amount * BALANCE.LOAN_DAILY_RATE) + '</span></div>' +
-    '<button class="btn full" style="margin-top:6px;" onclick="takeLoan()">Взять кредит</button>' +
-    (state.loan.amount > 0 ? '<button class="btn secondary full" style="margin-top:5px;" onclick="repayLoan()">Погасить</button>' : '') +
-    '</div>';
-
-  html += '<button class="btn danger full" style="margin-top:10px;" onclick="confirmReset()">🗑️ Сбросить игру</button>';
-
-  return html;
-}
-
-function renderInvest() {
-  let html = '';
-
-  html += '<div class="card"><h3>📈 Улучшения</h3>';
-  for (const key in UPGRADES) {
-    const upg = UPGRADES[key];
-    const current = state.upgrades[key] || 0;
-    const cost = upg.baseCost * (current + 1);
-    const canBuy = current < upg.maxLevel;
-    html += '<div class="offer-item">' +
-      '<div class="row"><span><b>' + upg.emoji + ' ' + upg.name + '</b></span><span class="muted">Ур. ' + current + '/' + upg.maxLevel + '</span></div>' +
-      '<div class="small muted">' + upg.desc + '</div>' +
-      (canBuy
-        ? '<button class="btn" style="padding:5px 10px; font-size:12px; margin-top:4px;" onclick="buyUpgrade(\'' + key + '\')">Купить — ' + fmtMoney(cost) + '</button>'
-        : '<span class="muted small">Максимальный уровень</span>') +
-      '</div>';
-  }
-  html += '</div>';
-
-  html += '<div class="card"><h3>📢 Маркетинг</h3>' +
-    '<div class="small muted" style="margin-bottom:6px;">Рекламная кампания: +20% трафика и +5 к удовлетворённости на ' + BALANCE.MARKETING_DAYS + ' дней.</div>' +
-    (state.marketingDays > 0
-      ? '<div class="muted">Активна ещё ' + state.marketingDays + ' дн.</div>'
-      : '<button class="btn full" onclick="runMarketing()">Запустить — ' + fmtMoney(BALANCE.MARKETING_COST) + '</button>') +
-    '</div>';
-
-  // Shop
-  html += '<div class="card">' +
-    '<div class="row"><span><b>💎 Магазин</b></span><span class="bold">' + (state.crystals || 0) + ' 💎</span></div>' +
-    '<div class="small muted" style="margin: 4px 0 8px;">Тратьте кристаллы на бусты и косметику</div>' +
-    '<button class="btn full" onclick="showShopModal()">Открыть магазин</button>' +
-    '</div>';
-
-  // Sound toggle
-  html += '<div class="card">' +
-    '<div class="row"><span><b>🔊 Звуки</b></span>' +
-    '<button class="btn secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleSound()">' + (state.soundEnabled !== false ? 'Вкл' : 'Выкл') + '</button>' +
-    '</div></div>';
-
-  return html;
-}
-
-function renderLeaderboard() {
-  const board = getLeaderboardWithPlayer();
-  const playerRank = board.findIndex(function (e) { return e.isPlayer; }) + 1;
-  const total = board.length;
-  const stats = state.stats || { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
-
-  let html = '';
-
-  html += '<div class="card"><h3>🏆 Ваша статистика</h3>' +
-    '<div class="row"><span>Текущее место</span><span class="bold">#' + playerRank + ' из ' + total + '</span></div>' +
-    '<div class="row"><span>Лучшее место</span><span>' + (stats.bestRank ? '#' + stats.bestRank : '—') + '</span></div>' +
-    '<div class="row"><span>Рекорд оценки</span><span>' + fmtMoney(stats.bestValuation) + '</span></div>' +
-    '<div class="row"><span>Побед</span><span>' + stats.wins + '</span></div>' +
-    '<div class="row"><span>Банкротств</span><span>' + stats.bankruptcies + '</span></div>' +
-    '</div>';
-
-  html += '<div class="card"><h3>📊 Топ игроков</h3>';
-  board.forEach(function (entry, idx) {
-    const rank = idx + 1;
-    let rankIcon = String(rank);
-    if (rank === 1) rankIcon = '🥇';
-    else if (rank === 2) rankIcon = '🥈';
-    else if (rank === 3) rankIcon = '🥉';
-
-    const isPlayer = entry.isPlayer;
-    const rowStyle = isPlayer
-      ? 'background: var(--surface); border-radius: 8px; padding: 6px 8px; margin: 2px 0;'
-      : 'padding: 6px 8px; margin: 2px 0;';
-    const nameColor = isPlayer ? 'color: var(--accent); font-weight: 700;' : '';
-    const valueColor = isPlayer ? 'color: var(--accent); font-weight: 700;' : 'font-weight: 600;';
-    const crown = isPlayer && rank === 1 ? ' 👑' : '';
-    const displayName = isPlayer ? 'Вы' + crown : entry.name;
-
-    html += '<div class="row" style="' + rowStyle + '">' +
-      '<span style="min-width: 30px; font-weight: 700; text-align: center;">' + rankIcon + '</span>' +
-      '<span style="flex: 1; text-align: left; ' + nameColor + '">' + entry.emoji + ' ' + displayName + '</span>' +
-      '<span style="' + valueColor + ' text-align: right; white-space: nowrap;">' + fmtMoney(entry.valuation) + '</span>' +
-      '</div>';
-  });
-  html += '</div>';
-
-  return html;
-}
-
-// ============================================================
-// MAIN BUTTON
-// ============================================================
-function updateMainButton() {
-  if (!tg || !tg.MainButton) return;
-  const shouldShow = state.activeTab === 'overview' && !isModalOpen() && !state.event && !isBankrupt();
-  if (shouldShow) {
-    tg.MainButton.setText('Завершить день');
-    tg.MainButton.show();
-  } else {
-    tg.MainButton.hide();
-  }
-}
-
-// ============================================================
-// ACHIEVEMENTS MODAL
-// ============================================================
-function showAchievementsModal() {
-  let html = '<h2>🏅 Достижения</h2>';
-  const done = state.achievements || {};
-  for (const ach of ACHIEVEMENTS) {
-    const unlocked = !!done[ach.id];
-    html += '<div class="ach-item ' + (unlocked ? '' : 'locked') + '">' +
-      '<div class="ach-icon">' + (unlocked ? ach.icon : '🔒') + '</div>' +
-      '<div class="ach-info">' +
-        '<div class="ach-name">' + ach.name + '</div>' +
-        '<div class="ach-desc">' + ach.desc + '</div>' +
-      '</div>' +
-      '<div class="small" style="color: var(--accent); font-weight: 700;">' + (unlocked ? '✓' : '+' + ach.reward + '💎') + '</div>' +
-      '</div>';
-  }
-  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
-  openModal(html);
-}
-
-function toggleSound() {
-  state.soundEnabled = !state.soundEnabled;
-  playSound('click');
-  saveGame();
-  render();
-}
-
-// ============================================================
-// ACTIONS
-// ============================================================
-function switchTab(id) {
-  if (VALID_TABS.indexOf(id) === -1) id = 'overview';
-  state.activeTab = id;
-  haptic('light');
-  render();
-}
-
-function endDay() {
-  if (state.event) { showEventModal(); return; }
-  if (isBankrupt()) { showGameOverModal(); return; }
-  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
-  haptic('medium');
-  const report = simulateDay();
-  showReport(report);
-}
-
-function showReport(report) {
-  const sign = report.netProfit >= 0 ? '+' : '';
-  const color = report.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
-  let html = '<h2>📋 Отчёт за день ' + report.day + '</h2>';
-
-  html += '<div class="card">' +
-    '<div class="row"><span>Аренда</span><span>' + fmtMoney(report.rentIncome) + '</span></div>' +
-    '<div class="row"><span>Доля с выручки</span><span>' + fmtMoney(report.shareIncome) + '</span></div>' +
-    '<div class="row"><span>Парковка</span><span>' + fmtMoney(report.parkingIncome) + '</span></div>' +
-    '<div class="row bold"><span>Доход</span><span>' + fmtMoney(report.totalIncome) + '</span></div></div>';
-
-  html += '<div class="card">' +
-    '<div class="row"><span>Коммунальные</span><span>−' + fmtMoney(report.utilities) + '</span></div>' +
-    '<div class="row"><span>Персонал</span><span>−' + fmtMoney(report.staff) + '</span></div>' +
-    '<div class="row"><span>Обслуживание</span><span>−' + fmtMoney(report.maintenance) + '</span></div>' +
-    '<div class="row"><span>Проценты</span><span>−' + fmtMoney(report.interest) + '</span></div>' +
-    '<div class="row bold"><span>Расходы</span><span>−' + fmtMoney(report.totalExpenses) + '</span></div></div>';
-
-  html += '<div class="card">' +
-    '<div class="row bold"><span>Чистая прибыль</span><span style="color:' + color + '">' + sign + fmtMoney(report.netProfit) + '</span></div>' +
-    '<div class="row"><span>Деньги</span><span>' + fmtMoney(report.moneyAfter) + '</span></div></div>';
-
-  if (report.leftTenants.length > 0) {
-    html += '<div class="card"><h3>Ушли арендаторы</h3>';
-    report.leftTenants.forEach(function (t) {
-      html += '<div class="row"><span>' + t.name + '</span><span class="muted">' + t.reason + '</span></div>';
-    });
-    html += '</div>';
-  }
-
-  if (report.events.length > 0) {
-    html += '<div class="card"><h3>События</h3>';
-    report.events.forEach(function (e) { html += '<div class="small">• ' + e + '</div>'; });
-    html += '</div>';
-  }
-
-  html += '<button class="btn full" onclick="continueAfterReport()">Продолжить</button>';
-  openModal(html);
-}
-
-function continueAfterReport() {
-  closeModal();
-  if (isBankrupt()) showGameOverModal();
-  else if (state.event) showEventModal();
-  else if (state.won && !state.winShown) showWinModal();
-}
-
-function showEventModal() {
-  if (!state.event || !Array.isArray(state.event.options) || state.event.options.length === 0) {
-    state.event = null; saveGame(); render(); return;
-  }
-  const ev = state.event;
-  let html = '<h2>🎲 ' + ev.title + '</h2>';
-  html += '<p>' + ev.description + '</p>';
-  ev.options.forEach(function (opt, i) {
-    html += '<button class="btn full" style="margin-bottom:6px; text-align:left;" onclick="chooseEventOption(' + i + ')">' + opt.text + '</button>';
-  });
-  openModal(html);
-}
-
-function chooseEventOption(index) {
-  if (!state.event) return;
-  const ev = state.event;
-  const opt = ev.options[index];
-  if (!opt) return;
-  applyEventEffect(opt.effect);
-  state.event = null;
-  hapticNotify('success');
-  const html = '<h2>' + ev.title + '</h2>' +
-    '<p>' + opt.result + '</p>' +
-    '<button class="btn full" onclick="continueAfterEvent()">OK</button>';
-  openModal(html);
-  saveGame();
-}
-
-function continueAfterEvent() {
-  closeModal();
-  if (isBankrupt()) showGameOverModal();
-  else if (state.won && !state.winShown) showWinModal();
-}
-
-function applyEventEffect(effect) {
-  if (!effect) return;
-  if (typeof effect.money === 'number') state.money += effect.money;
-  if (typeof effect.reputation === 'number') {
-    state.reputation = Math.max(0, Math.min(100, state.reputation + effect.reputation));
-  }
-  if (effect.boost) {
-    state.boosts.push({ type: effect.boost.type, amount: effect.boost.amount, daysLeft: effect.boost.days });
-  }
-  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
-}
-
-function showWinModal() {
-  const reason = state.winReason === 'days'
-    ? 'Вы продержались ' + BALANCE.TARGET_DAYS + ' дней с репутацией ' + BALANCE.TARGET_REP + '+!'
-    : 'Оценка бизнеса достигла ' + fmtMoney(BALANCE.TARGET_VALUATION) + '!';
-  const html = '<h2>🏆 Победа!</h2>' +
-    '<p>' + reason + '</p>' +
-    '<div class="card">' +
-    '<div class="row"><span>День</span><span>' + state.day + '</span></div>' +
-    '<div class="row"><span>Оценка</span><span>' + fmtMoney(getValuation()) + '</span></div>' +
-    '<div class="row"><span>Репутация</span><span>' + Math.round(state.reputation) + '</span></div>' +
-    '</div>' +
-    '<p>Можно продолжить игру в sandbox-режиме.</p>' +
-    '<button class="btn full" onclick="closeWinModal()">Продолжить</button>';
-  openModal(html);
-  playSound('achievement');
-}
-
-function closeWinModal() {
-  state.winShown = true;
-  saveGame();
-  closeModal();
-}
-
-function showGameOverModal() {
-  const html = '<h2>💀 Банкротство</h2>' +
-    '<p>Ваш бизнес обанкротился. Деньги три дня подряд были ниже ' + fmtMoney(BALANCE.BANKRUPT_LIMIT) + '.</p>' +
-    '<div class="card">' +
-    '<div class="row"><span>День</span><span>' + state.day + '</span></div>' +
-    '<div class="row"><span>Оценка</span><span>' + fmtMoney(getValuation()) + '</span></div>' +
-    '</div>' +
-    '<button class="btn danger full" onclick="doReset()">Начать заново</button>';
-  openModal(html);
-}
-
-function confirmReset() {
-  const html = '<h2>Сбросить игру?</h2>' +
-    '<p>Весь прогресс будет потерян безвозвратно.</p>' +
-    '<button class="btn danger full" onclick="doReset()">Да, сбросить</button>' +
-    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Отмена</button>';
-  openModal(html);
-}
-
-function doReset() {
-  state = createInitialState();
-  saveGame();
-  closeModal();
-  applyGoldTheme();
-}
-
-// ============================================================
-// MALL ACTIONS
-// ============================================================
-function buildFloor() {
-  const nextNum = state.floors.length + 1;
-  if (nextNum > BALANCE.MAX_FLOORS) return;
-  const cost = Math.round(BALANCE.FLOOR_COST_BASE * Math.pow(nextNum, BALANCE.FLOOR_COST_EXP));
-  if (state.money < cost) {
-    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  state.money -= cost;
-  state.floors.push({
-    slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
-  });
-  hapticNotify('success');
-  playSound('success');
-  checkAchievements();
-  saveGame();
-  render();
-}
-
-function expandFloor(fi) {
-  const floor = state.floors[fi];
-  if (!floor) return;
-  if (floor.slots.length >= BALANCE.MAX_SLOTS_PER_FLOOR) return;
-  const cost = BALANCE.SLOT_COST_BASE + floor.slots.length * BALANCE.SLOT_COST_STEP;
-  if (state.money < cost) {
-    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  state.money -= cost;
-  floor.slots.push({ tenant: null });
-  hapticNotify('success');
-  playSound('success');
-  saveGame();
-  render();
-}
-
-function openTenantInfo(fi, si) {
-  const slot = state.floors[fi].slots[si];
-  if (!slot.tenant) return;
-  const t = slot.tenant;
-  const cat = CATEGORIES[t.category];
-  const emoji = cat ? cat.emoji : '🏪';
-  const html = '<h2>' + emoji + ' ' + t.name + '</h2>' +
-    '<div class="card">' +
-    '<div class="row"><span>Категория</span><span>' + t.category + '</span></div>' +
-    '<div class="row"><span>Аренда</span><span>' + fmtMoney(t.baseRent) + ' × ' + t.rentMultiplier.toFixed(2) + 'x</span></div>' +
-    '<div class="row"><span>Доля с выручки</span><span>' + (t.revenueShare * 100).toFixed(1) + '%</span></div>' +
-    '<div class="row"><span>Трафик</span><span>' + t.baseTraffic + '</span></div>' +
-    '<div class="row"><span>Удовлетворённость</span><span>' + Math.round(t.satisfaction) + '%</span></div>' +
-    '<div class="row"><span>Дней до конца</span><span>' + t.daysLeft + '</span></div>' +
-    '</div>' +
-    '<button class="btn danger full" onclick="terminateContract(' + fi + ',' + si + ')">Расторгнуть договор</button>' +
-    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
-  openModal(html);
-}
-
-function terminateContract(fi, si) {
-  const slot = state.floors[fi].slots[si];
-  if (!slot.tenant) return;
-  const penalty = slot.tenant.baseRent * 3;
-  let html = '<h2>Расторгнуть договор?</h2>' +
-    '<p>Арендатор: ' + slot.tenant.name + '</p>' +
-    '<p>Штраф: ' + fmtMoney(penalty) + '</p>';
-  if (state.money < penalty) {
-    html += '<p style="color: var(--danger);">Внимание: после штрафа баланс уйдёт в минус.</p>';
-  }
-  html += '<button class="btn danger full" onclick="confirmTerminate(' + fi + ',' + si + ')">Расторгнуть</button>' +
-    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Отмена</button>';
-  openModal(html);
-}
-
-function confirmTerminate(fi, si) {
-  const slot = state.floors[fi].slots[si];
-  if (!slot.tenant) return;
-  const penalty = slot.tenant.baseRent * 3;
-  state.money -= penalty;
-  slot.tenant = null;
-  haptic('medium');
-  saveGame();
-  closeModal();
-}
-
-// ============================================================
-// OFFER SIGNING
-// ============================================================
-function calcAcceptChance(offer, mult) {
-  if (offer.requirements && offer.requirements.minRep && state.reputation < offer.requirements.minRep) return 0;
-  let chance = 0.6;
-  chance += (state.reputation - 50) * 0.008;
-  chance += (state.demand[offer.category] - 1.0) * 0.25;
-  chance -= (mult - 1.0) * 1.2;
-  return Math.max(0.05, Math.min(0.95, chance));
-}
-
-function openOfferModal(offerId) {
-  const offer = state.offers.find(function (o) { return o.id === offerId; });
-  if (!offer) return;
-  const free = getFreeSlots();
-  if (free.length === 0) {
-    openModal('<h2>Нет свободных слотов</h2><p>Постройте новый этаж или расширьте слоты.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-
-  const cat = CATEGORIES[offer.category];
-  const emoji = cat ? cat.emoji : '🏪';
-  const req = offer.requirements && offer.requirements.minRep;
-
-  let html = '<h2>' + emoji + ' ' + offer.name + '</h2>';
-  html += '<div class="card">' +
-    '<div class="row"><span>Категория</span><span>' + offer.category + '</span></div>' +
-    '<div class="row"><span>Базовый трафик</span><span>' + offer.baseTraffic + '</span></div>' +
-    '<div class="row"><span>Базовая аренда</span><span>' + fmtMoney(offer.baseRent) + '/день</span></div>' +
-    '<div class="row"><span>Доля с выручки</span><span>' + (offer.revenueShare * 100).toFixed(1) + '%</span></div>' +
-    '<div class="row"><span>Срок договора</span><span>' + offer.term + ' дн.</span></div>' +
-    (req ? '<div class="row"><span>Требование</span><span>Репутация ' + req + '+</span></div>' : '') +
-    '</div>';
-
-  html += '<label>Слот:</label><select id="slot-select">';
-  free.forEach(function (s) {
-    html += '<option value="' + s.floor + '-' + s.slot + '">Этаж ' + (s.floor + 1) + ', место ' + (s.slot + 1) + '</option>';
-  });
-  html += '</select>';
-
-  html += '<label>Ставка аренды: <span id="rent-mult-val">1.00x</span></label>' +
-    '<input type="range" id="rent-mult" min="' + BALANCE.RENT_MULT_MIN + '" max="' + BALANCE.RENT_MULT_MAX + '" step="0.05" value="1.0" oninput="updateChance(\'' + offer.id + '\')">' +
-    '<div class="muted small">Чем выше ставка, тем ниже шанс согласия и удовлетворённость.</div>' +
-    '<div id="chance-display" class="small" style="margin-top:6px;"></div>';
-
-  html += '<button class="btn full" style="margin-top:10px;" onclick="attemptSign(\'' + offer.id + '\')">Подписать договор</button>';
-  html += '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
-
-  openModal(html);
-  updateChance(offer.id);
-}
-
-function updateChance(offerId) {
-  const offer = state.offers.find(function (o) { return o.id === offerId; });
-  if (!offer) return;
-  const range = document.getElementById('rent-mult');
-  if (!range) return;
-  const mult = parseFloat(range.value);
-  const label = document.getElementById('rent-mult-val');
-  if (label) label.textContent = mult.toFixed(2) + 'x';
-  const chance = calcAcceptChance(offer, mult);
-  const pct = Math.round(chance * 100);
-  const display = document.getElementById('chance-display');
-  if (display) {
-    let color = 'var(--danger)';
-    if (pct >= 70) color = 'var(--success)';
-    else if (pct >= 40) color = 'var(--warning)';
-    display.innerHTML = 'Шанс согласия: <b style="color:' + color + ';">' + pct + '%</b>';
-  }
-}
-
-function attemptSign(offerId) {
-  const offer = state.offers.find(function (o) { return o.id === offerId; });
-  if (!offer) return;
-
-  const range = document.getElementById('rent-mult');
-  const select = document.getElementById('slot-select');
-  if (!range || !select) return;
-
-  const mult = parseFloat(range.value);
-  const parts = select.value.split('-');
-  const fi = parseInt(parts[0], 10);
-  const si = parseInt(parts[1], 10);
-  const slot = state.floors[fi] && state.floors[fi].slots[si];
-  if (!slot) {
-    openModal('<h2>Ошибка</h2><p>Слот не найден.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-
-  if (slot.tenant) {
-    openModal('<h2>Слот занят</h2><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-
-  const chance = calcAcceptChance(offer, mult);
-  const roll = Math.random();
-
-  if (roll < chance) {
-    slot.tenant = {
-      id: offer.id, name: offer.name, category: offer.category,
-      baseRent: offer.baseRent, baseTraffic: offer.baseTraffic,
-      revenueShare: offer.revenueShare, term: offer.term,
-      daysLeft: offer.term, satisfaction: 70, rentMultiplier: mult,
-      requirements: offer.requirements || {},
-    };
-    state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
-    hapticNotify('success');
-    playSound('success');
-    checkAchievements();
-    saveGame();
-    openModal('<h2>✅ Договор подписан!</h2><p>' + offer.name + ' стал арендатором.</p><button class="btn full" onclick="closeModal()">OK</button>');
-  } else {
-    state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
-    hapticNotify('error');
-    playSound('error');
-    saveGame();
-    openModal('<h2>❌ Отказ</h2><p>' + offer.name + ' отклонил предложение.</p><p>Ставка: ' + mult.toFixed(2) + 'x. Шанс был ' + Math.round(chance * 100) + '%.</p><button class="btn full" onclick="closeModal()">OK</button>');
-  }
-}
-
-// ============================================================
-// FINANCE ACTIONS
-// ============================================================
-function takeLoan() {
-  const available = getAvailableLoan();
-  if (available <= 0) {
-    openModal('<h2>Лимит исчерпан</h2><p>Погасите часть кредита или увеличьте чистые активы бизнеса.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  const defaultAmount = Math.min(100000, available);
-  const html = '<h2>Взять кредит</h2>' +
-    '<p>Доступно: ' + fmtMoney(available) + '</p>' +
-    '<p>Ставка: ' + (BALANCE.LOAN_DAILY_RATE * 100).toFixed(1) + '% в день</p>' +
-    '<input type="number" id="loan-amount" value="' + defaultAmount + '" min="1000" max="' + Math.floor(available) + '" step="1000">' +
-    '<button class="btn full" style="margin-top:8px;" onclick="confirmLoan()">Взять</button>' +
-    '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
-  openModal(html);
-}
-
-function confirmLoan() {
-  const input = document.getElementById('loan-amount');
-  if (!input) return;
-  const amount = parseFloat(input.value);
-  if (!amount || amount <= 0 || !isFinite(amount)) return;
-  const available = getAvailableLoan();
-  const actual = Math.min(amount, available);
-  if (actual <= 0) return;
-  state.loan.amount += actual;
-  state.money += actual;
-  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
-  haptic('medium');
-  playSound('success');
-  checkAchievements();
-  saveGame();
-  closeModal();
-}
-
-function repayLoan() {
-  if (state.loan.amount <= 0) return;
-  const maxPay = Math.min(state.loan.amount, Math.max(0, state.money));
-  if (maxPay <= 0) {
-    openModal('<h2>Нет средств</h2><p>Недостаточно денег для погашения.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  const html = '<h2>Погасить кредит</h2>' +
-    '<p>Текущий долг: ' + fmtMoney(state.loan.amount) + '</p>' +
-    '<p>Доступно к погашению: ' + fmtMoney(maxPay) + '</p>' +
-    '<input type="number" id="repay-amount" value="' + Math.floor(maxPay) + '" min="1" max="' + Math.floor(maxPay) + '" step="1000">' +
-    '<button class="btn full" style="margin-top:8px;" onclick="confirmRepay()">Погасить</button>' +
-    '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
-  openModal(html);
-}
-
-function confirmRepay() {
-  const input = document.getElementById('repay-amount');
-  if (!input) return;
-  const amount = parseFloat(input.value);
-  if (!amount || amount <= 0 || !isFinite(amount)) return;
-  const maxPay = Math.min(state.loan.amount, Math.max(0, state.money));
-  const actual = Math.min(amount, maxPay);
-  if (actual <= 0) return;
-  state.loan.amount -= actual;
-  state.money -= actual;
-  haptic('medium');
-  saveGame();
-  closeModal();
-}
-
-// ============================================================
-// INVEST ACTIONS
-// ============================================================
-function buyUpgrade(key) {
-  const upg = UPGRADES[key];
-  if (!upg) return;
-  const current = state.upgrades[key] || 0;
-  if (current >= upg.maxLevel) return;
-  const cost = upg.baseCost * (current + 1);
-  if (state.money < cost) {
-    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  state.money -= cost;
-  state.upgrades[key] = current + 1;
-  hapticNotify('success');
-  playSound('success');
-  checkAchievements();
-  saveGame();
-  render();
-}
-
-function runMarketing() {
-  if (state.marketingDays > 0) return;
-  if (state.money < BALANCE.MARKETING_COST) {
-    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(BALANCE.MARKETING_COST) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
-    return;
-  }
-  state.money -= BALANCE.MARKETING_COST;
-  state.marketingDays = BALANCE.MARKETING_DAYS;
-  hapticNotify('success');
-  playSound('success');
-  saveGame();
-  render();
-}
-
-// ============================================================
-// INIT
-// ============================================================
-function handleStartupModals() {
-  if (isBankrupt()) showGameOverModal();
-  else if (state.event) showEventModal();
-  else if (state.won && !state.winShown) showWinModal();
-}
-
-function init() {
-  if (tg) {
-    try { tg.ready(); } catch (e) {}
-    try { tg.expand(); } catch (e) {}
-    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
-  }
-  applyTheme();
-  if (tg && tg.onEvent) {
-    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
-  }
-
-  loadGame().then(function (saved) {
-    if (saved && typeof saved === 'object' && saved.floors) {
-      state = saved;
-
-      // Defensive defaults
-      if (typeof state.day !== 'number' || !isFinite(state.day) || state.day < 1) state.day = 1;
-      if (typeof state.money !== 'number' || !isFinite(state.money)) state.money = BALANCE.START_MONEY;
-      if (typeof state.reputation !== 'number' || !isFinite(state.reputation)) state.reputation = BALANCE.START_REP;
-      if (typeof state.bankruptDays !== 'number' || state.bankruptDays < 0) state.bankruptDays = 0;
-      if (typeof state.nextEventDay !== 'number' || !isFinite(state.nextEventDay)) state.nextEventDay = state.day + 3;
-      if (typeof state.marketingDays !== 'number') state.marketingDays = 0;
-      if (typeof state.won !== 'boolean') state.won = false;
-      if (typeof state.winShown !== 'boolean') state.winShown = false;
-      if (typeof state.crystals !== 'number' || !isFinite(state.crystals)) state.crystals = 0;
-      if (typeof state.rewardStreak !== 'number') state.rewardStreak = 0;
-      if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
-      if (typeof state.goldTheme !== 'boolean') state.goldTheme = false;
-      if (!state.lastRewardClaim) state.lastRewardClaim = null;
-      if (!Array.isArray(state.lastIncomes)) state.lastIncomes = [];
-      if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
-      if (!Array.isArray(state.boosts)) state.boosts = [];
-
-      if (!state.competitor || typeof state.competitor !== 'object') state.competitor = { reputation: 50, adDays: 0 };
-      if (typeof state.competitor.reputation !== 'number') state.competitor.reputation = 50;
-      if (typeof state.competitor.adDays !== 'number') state.competitor.adDays = 0;
-
-      if (!state.loan || typeof state.loan !== 'object') state.loan = { amount: 0 };
-      if (typeof state.loan.amount !== 'number' || !isFinite(state.loan.amount)) state.loan.amount = 0;
-
-      const defaultUpgrades = { parking: 0, foodcourt: 0, cinema: 0, security: 0, greenenergy: 0 };
-      state.upgrades = Object.assign({}, defaultUpgrades, state.upgrades || {});
-
-      const defaultDemand = { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 };
-      state.demand = Object.assign({}, defaultDemand, state.demand || {});
-
-      if (!Array.isArray(state.offers)) state.offers = generateOffers();
-      if (!Array.isArray(state.leaderboard) || state.leaderboard.length === 0) {
-        state.leaderboard = generateLeaderboard();
-      }
-      if (!state.stats || typeof state.stats !== 'object') {
-        state.stats = { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
-      }
-      if (typeof state.stats.bestValuation !== 'number') state.stats.bestValuation = 0;
-      if (typeof state.stats.wins !== 'number') state.stats.wins = 0;
-      if (typeof state.stats.bankruptcies !== 'number') state.stats.bankruptcies = 0;
-      if (state.stats.bestRank !== null && typeof state.stats.bestRank !== 'number') state.stats.bestRank = null;
-
-      if (VALID_TABS.indexOf(state.activeTab) === -1) state.activeTab = 'overview';
-    } else {
-      state = createInitialState();
-    }
-
-    applyGoldTheme();
-    render();
-
-    if (tg && tg.MainButton) {
-      try {
-        tg.MainButton.onClick(function () {
-          if (state.activeTab === 'overview' && !isModalOpen() && !state.event && !isBankrupt()) {
-            endDay();
-          }
+        btnTails.addEventListener('click', () => {
+            if (isFlipping) return;
+            selectedSide = 'tails';
+            btnTails.classList.add('selected');
+            btnHeads.classList.remove('selected');
+            hapticImpact('light');
         });
-      } catch (e) {}
-    }
 
-    handleStartupModals();
-    updateMainButton();
-    checkDailyReward();
-  });
-}
+        flipBtn.addEventListener('click', flipCoin);
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+        refillBtn.addEventListener('click', () => {
+            state.balance = DEFAULT_STATE.balance;
+            persist();
+            render();
+            resultText.textContent = '';
+            resultText.className = 'result-text';
+            hapticNotification('success');
+        });
 
-// ============================================================
-// GLOBALS
-// ============================================================
-window.switchTab = switchTab;
-window.endDay = endDay;
-window.closeModal = closeModal;
-window.chooseEventOption = chooseEventOption;
-window.continueAfterReport = continueAfterReport;
-window.continueAfterEvent = continueAfterEvent;
-window.closeWinModal = closeWinModal;
-window.doReset = doReset;
-window.confirmReset = confirmReset;
-window.buildFloor = buildFloor;
-window.expandFloor = expandFloor;
-window.openTenantInfo = openTenantInfo;
-window.terminateContract = terminateContract;
-window.confirmTerminate = confirmTerminate;
-window.openOfferModal = openOfferModal;
-window.updateChance = updateChance;
-window.attemptSign = attemptSign;
-window.takeLoan = takeLoan;
-window.confirmLoan = confirmLoan;
-window.repayLoan = repayLoan;
-window.confirmRepay = confirmRepay;
-window.buyUpgrade = buyUpgrade;
-window.runMarketing = runMarketing;
-window.showGameOverModal = showGameOverModal;
-window.showEventModal = showEventModal;
-window.showWinModal = showWinModal;
-window.showDailyRewardModal = showDailyRewardModal;
-window.claimDailyReward = claimDailyReward;
-window.showAchievementsModal = showAchievementsModal;
-window.showShopModal = showShopModal;
-window.buyShopItem = buyShopItem;
-window.toggleSound = toggleSound;
-</script>
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+            soundToggle.style.opacity = soundEnabled ? '1' : '0.6';
+        });
+
+        betInput.addEventListener('input', () => {
+            const val = betInput.value.replace(/[^\d]/g, '');
+            if (val !== betInput.value) betInput.value = val;
+        });
+
+        // ============================================================
+        // 9. СОХРАНЕНИЕ ПРИ ВЫХОДЕ ИЗ TMA / БРАУЗЕРА
+        //    Это ключевая часть для надёжного сохранения баланса:
+        //    при уходе приложения в фон или закрытии вызываем saveState(),
+        //    который синхронно пишет в localStorage.
+        // ============================================================
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveState(state);
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            saveState(state);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            saveState(state);
+        });
+
+        // Дополнительно: при закрытии Mini App Telegram может прислать событие
+        if (isTelegram) {
+            try {
+                tg.onEvent('viewportChanged', () => {
+                    // При изменении viewport (сворачивание) — тоже сохраняем
+                    saveState(state);
+                });
+            } catch (_) {}
+        }
+
+        // ============================================================
+        // 10. ЗАПУСК
+        // ============================================================
+        function init() {
+            // Шаг 1: синхронно читаем localStorage — UI отрисуется сразу
+            const local = loadFromLocalStorage();
+            let localSavedAt = 0;
+            if (local) {
+                state = local.state;
+                localSavedAt = local.savedAt;
+            }
+
+            // Шаг 2: мгновенная отрисовка
+            setCoinFace('heads');
+            render();
+
+            // Шаг 3: асинхронно проверяем CloudStorage (только в Telegram).
+            // Если там более свежее состояние (например, с другого устройства) — применяем.
+            if (isTelegram && tg?.CloudStorage?.getItem) {
+                cloudStorageGet(STORAGE_KEY, 3000)
+                    .then((value) => {
+                        if (!value) return;
+                        let cloud;
+                        try {
+                            cloud = JSON.parse(value);
+                        } catch (_) { return; }
+                        if (!cloud || typeof cloud !== 'object') return;
+
+                        const cloudSavedAt = cloud._savedAt || 0;
+                        if (cloudSavedAt > localSavedAt) {
+                            state = {
+                                balance: Number.isFinite(cloud.balance) ? cloud.balance : state.balance,
+                                wins: Number.isFinite(cloud.wins) ? cloud.wins : state.wins,
+                                losses: Number.isFinite(cloud.losses) ? cloud.losses : state.losses,
+                                history: Array.isArray(cloud.history) ? cloud.history : state.history,
+                            };
+                            // Синхронизируем в localStorage, чтобы при следующем открытии
+                            // не ждать CloudStorage
+                            try {
+                                localStorage.setItem(
+                                    STORAGE_KEY,
+                                    JSON.stringify({ ...state, _savedAt: cloudSavedAt })
+                                );
+                            } catch (_) {}
+                            render();
+                        }
+                    })
+                    .catch((err) => {
+                        console.warn('[TMA] CloudStorage getItem failed:', err);
+                    });
+            }
+        }
+
+        init();
+    </script>
 </body>
 </html>
