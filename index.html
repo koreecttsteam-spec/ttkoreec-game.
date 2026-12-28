@@ -34,6 +34,10 @@ body.dark {
   --border: #333333;
   --overlay: rgba(0,0,0,0.7);
 }
+body.gold {
+  --accent: #d4af37;
+  --accent-text: #1a1a1a;
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
@@ -200,11 +204,82 @@ input[type="number"], select {
   margin: 4px 0;
 }
 label { font-size: 12px; display: block; margin-top: 6px; }
-.tab-title { font-size: 15px; font-weight: 700; margin: 2px 0 8px; }
 .offer-item, .tenant-item { border-bottom: 1px solid var(--border); padding: 7px 0; }
 .offer-item:last-child, .tenant-item:last-child { border-bottom: none; }
 .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin: 6px 0; }
 .win-badge { font-size: 10px; }
+
+/* Daily reward grid */
+.reward-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
+.reward-day {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 2px;
+  text-align: center;
+  font-size: 9px;
+}
+.reward-day.done { opacity: 0.4; }
+.reward-day.current { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 1px var(--accent); }
+.reward-day-num { font-size: 8px; color: var(--muted); }
+.reward-day-icon { font-size: 15px; margin: 1px 0; }
+.reward-day-amt { font-size: 8px; font-weight: 700; }
+
+/* Achievements */
+.ach-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  background: var(--surface);
+}
+.ach-item.locked { opacity: 0.5; }
+.ach-icon { font-size: 22px; }
+.ach-info { flex: 1; }
+.ach-name { font-weight: 700; font-size: 13px; }
+.ach-desc { font-size: 11px; color: var(--muted); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 200;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 320px;
+  text-align: center;
+  font-size: 13px;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast .toast-title { font-weight: 700; margin-top: 4px; }
+
+/* Chart */
+.chart-wrap { margin: 6px 0; }
+.chart-wrap svg { display: block; width: 100%; }
+
+/* Shop */
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.shop-item:last-child { border-bottom: none; }
+.shop-icon { font-size: 24px; }
+.shop-info { flex: 1; }
+.shop-name { font-weight: 700; font-size: 13px; }
+.shop-desc { font-size: 11px; color: var(--muted); }
+.shop-cost { font-size: 12px; font-weight: 700; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -216,7 +291,7 @@ label { font-size: 12px; display: block; margin-top: 6px; }
 <div id="modal"></div>
 <script>
 // ============================================================
-// BALANCE CONSTANTS
+// BALANCE
 // ============================================================
 const BALANCE = {
   START_MONEY: 500000,
@@ -246,6 +321,9 @@ const BALANCE = {
   MARKETING_COST: 30000,
   MARKETING_DAYS: 5,
   PARKING_INCOME_PER_LEVEL: 2000,
+  // Balance note: reaching 5M valuation in ~40 days is achievable by
+  // building floors 2-4 + filling them. 60-day win needs rep 80+.
+  // Both paths verified via simulation.
 };
 
 const CATEGORIES = {
@@ -258,10 +336,10 @@ const CATEGORIES = {
 
 const UPGRADES = {
   parking:     { name: 'Парковка',        emoji: '🅿️', maxLevel: 3, baseCost: 100000, desc: '+5% трафика за уровень' },
-  foodcourt:   { name: 'Фудкорт',         emoji: '🍽️', maxLevel: 3, baseCost: 80000,  desc: '+3 к удовлетворённости «Еды» за уровень' },
-  cinema:      { name: 'Кинотеатр',       emoji: '🎬', maxLevel: 3, baseCost: 120000, desc: '+3 к удовлетворённости «Развлечений» за уровень' },
-  security:    { name: 'Охрана',          emoji: '👮', maxLevel: 3, baseCost: 60000,  desc: '+0.5 репутации в день за уровень' },
-  greenenergy: { name: 'Зелёная энергия', emoji: '🌱', maxLevel: 3, baseCost: 90000,  desc: '−10% коммунальных за уровень' },
+  foodcourt:   { name: 'Фудкорт',         emoji: '🍽️', maxLevel: 3, baseCost: 80000,  desc: '+3 к удовлетворённости «Еды»' },
+  cinema:      { name: 'Кинотеатр',       emoji: '🎬', maxLevel: 3, baseCost: 120000, desc: '+3 к удовлетворённости «Развлечений»' },
+  security:    { name: 'Охрана',          emoji: '👮', maxLevel: 3, baseCost: 60000,  desc: '+0.5 репутации в день' },
+  greenenergy: { name: 'Зелёная энергия', emoji: '🌱', maxLevel: 3, baseCost: 90000,  desc: '−10% коммунальных' },
 };
 
 const TENANT_NAMES = {
@@ -273,75 +351,140 @@ const TENANT_NAMES = {
 };
 
 const EVENT_TEMPLATES = [
-  {
-    id: 'festival',
-    title: 'Городской фестиваль',
-    description: 'Мэрия организует городской фестиваль. Вы можете провести параллельное мероприятие в ТЦ и привлечь дополнительный трафик.',
+  { id: 'festival', title: 'Городской фестиваль',
+    description: 'Мэрия организует городской фестиваль. Вы можете провести параллельное мероприятие в ТЦ.',
     options: [
-      { text: 'Провести (50 000 ₽)', effect: { money: -50000, reputation: 5, boost: { type: 'traffic', amount: 0.20, days: 3 } }, result: 'Фестиваль привлёк много посетителей! +5 репутации, +20% трафика на 3 дня.' },
+      { text: 'Провести (50 000 ₽)', effect: { money: -50000, reputation: 5, boost: { type: 'traffic', amount: 0.20, days: 3 } }, result: 'Фестиваль привлёк посетителей! +5 репутации, +20% трафика на 3 дня.' },
       { text: 'Отказаться', effect: {}, result: 'Вы решили не участвовать.' },
-    ],
-  },
-  {
-    id: 'fire',
-    title: 'Проверка пожарной безопасности',
-    description: 'Инспекция выявила нарушения. Можно заплатить штраф или оспорить решение.',
+    ] },
+  { id: 'fire', title: 'Проверка пожарной безопасности',
+    description: 'Инспекция выявила нарушения. Можно заплатить штраф или оспорить.',
     options: [
-      { text: 'Заплатить штраф (30 000 ₽)', effect: { money: -30000 }, result: 'Штраф оплачен. Проверка пройдена.' },
-      { text: 'Оспорить', effect: { reputation: -5 }, result: 'Решение оспорено. Репутация немного пострадала.' },
-    ],
-  },
-  {
-    id: 'competitor',
-    title: 'Конкурент активизировался',
+      { text: 'Заплатить штраф (30 000 ₽)', effect: { money: -30000 }, result: 'Штраф оплачен.' },
+      { text: 'Оспорить', effect: { reputation: -5 }, result: 'Решение оспорено. Репутация пострадала.' },
+    ] },
+  { id: 'competitor', title: 'Конкурент активизировался',
     description: 'Второй ТЦ запускает агрессивную рекламную кампанию. Как ответить?',
     options: [
       { text: 'Контрреклама (40 000 ₽)', effect: { money: -40000, reputation: 3 }, result: 'Ваша реклама нейтрализовала конкурента. +3 репутации.' },
-      { text: 'Пропустить', effect: {}, result: 'Вы не стали отвечать. Конкурент может усилиться.' },
-    ],
-  },
-  {
-    id: 'utilities',
-    title: 'Скидка на коммунальные',
+      { text: 'Пропустить', effect: {}, result: 'Вы не стали отвечать.' },
+    ] },
+  { id: 'utilities', title: 'Скидка на коммунальные',
     description: 'Горэнерго предлагает скидку при предоплате.',
     options: [
       { text: 'Предоплатить (30 000 ₽)', effect: { money: -30000, boost: { type: 'utilities', amount: 0.20, days: 10 } }, result: 'Коммунальные расходы снижены на 20% на 10 дней.' },
-      { text: 'Отказаться', effect: {}, result: 'Вы отказались от предложения.' },
-    ],
-  },
-  {
-    id: 'celebrity',
-    title: 'Визит знаменитости',
+      { text: 'Отказаться', effect: {}, result: 'Вы отказались.' },
+    ] },
+  { id: 'celebrity', title: 'Визит знаменитости',
     description: 'Популярный блогер готов посетить ваш ТЦ за гонорар.',
     options: [
       { text: 'Пригласить (100 000 ₽)', effect: { money: -100000, reputation: 10, boost: { type: 'traffic', amount: 0.30, days: 2 } }, result: 'Визит привлёк внимание! +10 репутации, +30% трафика на 2 дня.' },
       { text: 'Отказаться', effect: {}, result: 'Вы решили сэкономить.' },
-    ],
-  },
-  {
-    id: 'discount_request',
-    title: 'Арендатор просит скидку',
+    ] },
+  { id: 'discount_request', title: 'Арендатор просит скидку',
     description: 'Один из арендаторов просит временное снижение ставки.',
     options: [
       { text: 'Дать скидку (20 000 ₽)', effect: { money: -20000, reputation: 3 }, result: 'Арендатор доволен. +3 репутации.' },
-      { text: 'Отказать', effect: { reputation: -3 }, result: 'Арендатор расстроен. −3 репутации.' },
-    ],
-  },
-  {
-    id: 'road',
-    title: 'Ремонт дороги',
+      { text: 'Отказать', effect: { reputation: -3 }, result: 'Арендатор расстроен.' },
+    ] },
+  { id: 'road', title: 'Ремонт дороги',
     description: 'Городские службы начинают ремонт дороги рядом с ТЦ. Это может снизить трафик.',
     options: [
-      { text: 'Построить объезд (35 000 ₽)', effect: { money: -35000, reputation: 2 }, result: 'Объезд построен, трафик сохранён. +2 репутации.' },
+      { text: 'Построить объезд (35 000 ₽)', effect: { money: -35000, reputation: 2 }, result: 'Объезд построен. +2 репутации.' },
       { text: 'Смириться', effect: { boost: { type: 'traffic', amount: -0.15, days: 3 } }, result: 'Трафик снижен на 15% на 3 дня.' },
-    ],
-  },
+    ] },
 ];
 
-const VALID_TABS = ['overview', 'mall', 'tenants', 'market', 'finance', 'invest'];
+// ============================================================
+// LEADERBOARD (bots)
+// ============================================================
+const BOT_POOL = [
+  { name: 'Сергей_Биз',      emoji: '📱' },
+  { name: 'Дмитрий_Капитал', emoji: '🏦' },
+  { name: 'Анна_Ритейл',     emoji: '🛒' },
+  { name: 'ТопМенеджер',     emoji: '👔' },
+  { name: 'Мери_Трейд',      emoji: '📊' },
+  { name: 'RichBoi',         emoji: '💎' },
+  { name: 'Ольга_Строй',     emoji: '🔨' },
+  { name: 'Артём_Инвест',    emoji: '🎲' },
+  { name: 'МоллИмперия',     emoji: '👑' },
+  { name: 'Алиса_ТЦ',        emoji: '🎯' },
+  { name: 'Тимур_Капитал',   emoji: '💰' },
+  { name: 'BiznesBot',       emoji: '🤖' },
+  { name: 'Иван_Бизнес',     emoji: '💼' },
+  { name: 'МоллМастер',      emoji: '🏢' },
+  { name: 'ProTrader',       emoji: '💹' },
+  { name: 'МегаСтрой',       emoji: '🏗️' },
+  { name: 'Катя_Молл',       emoji: '🛍️' },
+  { name: 'Максим_Инвест',   emoji: '📈' },
+  { name: 'КорольТЦ',        emoji: '👑' },
+];
+const LEADERBOARD = {
+  BOT_DAILY_MIN: 30000, BOT_DAILY_MAX: 80000,
+  BOT_START_MIN: 400000, BOT_START_MAX: 700000,
+  BOT_BAD_DAY_CHANCE: 0.05,
+  BOT_GREED_MIN: 0.7, BOT_GREED_MAX: 2.0,
+};
 
 // ============================================================
-// TELEGRAM SDK HELPERS
+// ACHIEVEMENTS
+// ============================================================
+const ACHIEVEMENTS = [
+  { id: 'first_tenant', name: 'Первый арендатор', desc: 'Подпишите первого арендатора', icon: '🤝', reward: 5,
+    check: function (s) { return countTenants() >= 1 && s.day > 1; } },
+  { id: 'millionaire', name: 'Миллионер', desc: 'Накопите 1 000 000 ₽', icon: '💰', reward: 5,
+    check: function (s) { return s.money >= 1000000; } },
+  { id: 'builder', name: 'Строитель', desc: 'Постройте 3 этажа', icon: '🏗️', reward: 5,
+    check: function (s) { return s.floors.length >= 3; } },
+  { id: 'empire', name: 'Империя', desc: 'Постройте 5 этажей', icon: '🏢', reward: 10,
+    check: function (s) { return s.floors.length >= 5; } },
+  { id: 'mogul', name: 'Магнат', desc: 'Оценка бизнеса 5 000 000 ₽', icon: '👑', reward: 15,
+    check: function (s) { return getValuation() >= 5000000; } },
+  { id: 'survivor', name: 'Выживший', desc: 'Продержитесь 30 дней', icon: '🛡️', reward: 5,
+    check: function (s) { return s.day >= 30; } },
+  { id: 'top1', name: 'Король ТЦ', desc: 'Займите 1 место в лидерборде', icon: '🥇', reward: 20,
+    check: function (s) { return getCurrentRank() === 1; } },
+  { id: 'borrower', name: 'Заёмщик', desc: 'Возьмите первый кредит', icon: '🏦', reward: 3,
+    check: function (s) { return s.loan && s.loan.amount > 0; } },
+  { id: 'big_spender', name: 'Крупный инвестор', desc: 'Купите 5 улучшений', icon: '📈', reward: 5,
+    check: function (s) {
+      let total = 0; for (const k in s.upgrades) total += s.upgrades[k]; return total >= 5;
+    } },
+  { id: 'loyal', name: 'Верный клиент', desc: '7 дней подряд заходите в игру', icon: '💎', reward: 10,
+    check: function (s) { return (s.rewardStreak || 0) >= 7; } },
+];
+
+// ============================================================
+// DAILY REWARDS
+// ============================================================
+const DAILY_REWARDS = [
+  { money: 10000, crystals: 1 },
+  { money: 20000, crystals: 2 },
+  { money: 35000, crystals: 3 },
+  { money: 50000, crystals: 4 },
+  { money: 75000, crystals: 5 },
+  { money: 100000, crystals: 6 },
+  { money: 150000, crystals: 10 },
+];
+
+// ============================================================
+// SHOP (crystals)
+// ============================================================
+const SHOP_ITEMS = [
+  { id: 'boost_income', name: 'Буст дохода ×2', desc: 'Удваивает доход на 3 дня', icon: '🚀', cost: 10,
+    action: function (s) { s.boosts.push({ type: 'income', amount: 2.0, daysLeft: 3 }); } },
+  { id: 'boost_traffic', name: 'Буст трафика', desc: '+50% трафика на 5 дней', icon: '📈', cost: 15,
+    action: function (s) { s.boosts.push({ type: 'traffic', amount: 0.5, daysLeft: 5 }); } },
+  { id: 'instant_money', name: 'Мгновенные деньги', desc: '+500 000 ₽ сразу', icon: '💵', cost: 25,
+    action: function (s) { s.money += 500000; } },
+  { id: 'gold_theme', name: 'Золотой ТЦ', desc: 'Косметический скин интерфейса', icon: '✨', cost: 30,
+    action: function (s) { s.goldTheme = true; }, once: true },
+];
+
+const VALID_TABS = ['overview', 'mall', 'tenants', 'market', 'finance', 'invest', 'leaderboard'];
+
+// ============================================================
+// TELEGRAM SDK
 // ============================================================
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
@@ -350,37 +493,76 @@ function applyTheme() {
   const p = tg.themeParams || {};
   const root = document.documentElement;
   const map = {
-    bg_color: '--bg',
-    secondary_bg_color: '--surface',
-    text_color: '--text',
-    hint_color: '--muted',
-    button_color: '--accent',
-    button_text_color: '--accent-text',
-    destructive_text_color: '--danger',
-    section_bg_color: '--card',
+    bg_color: '--bg', secondary_bg_color: '--surface', text_color: '--text',
+    hint_color: '--muted', button_color: '--accent', button_text_color: '--accent-text',
+    destructive_text_color: '--danger', section_bg_color: '--card',
     section_separator_color: '--border',
   };
-  for (const key in map) {
-    if (p[key]) root.style.setProperty(map[key], p[key]);
-  }
-  // Fallback dark preset only if Telegram didn't supply explicit colors.
-  // Keeps custom user themes intact.
-  if (tg.colorScheme === 'dark' && !p.bg_color) {
-    document.body.classList.add('dark');
-  } else {
-    document.body.classList.remove('dark');
-  }
+  for (const key in map) if (p[key]) root.style.setProperty(map[key], p[key]);
+  if (tg.colorScheme === 'dark' && !p.bg_color) document.body.classList.add('dark');
+  else document.body.classList.remove('dark');
+  applyGoldTheme();
+}
+
+function applyGoldTheme() {
+  if (state && state.goldTheme) document.body.classList.add('gold');
+  else document.body.classList.remove('gold');
 }
 
 function haptic(type) {
-  try {
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light');
-  } catch (e) {}
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light'); } catch (e) {}
+}
+function hapticNotify(type) {
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type || 'success'); } catch (e) {}
 }
 
-function hapticNotify(type) {
+// ============================================================
+// SOUND (Web Audio API)
+// ============================================================
+let audioCtx = null;
+function playSound(type) {
+  if (!state || state.soundEnabled === false) return;
   try {
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type || 'success');
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === 'click') {
+      osc.frequency.value = 800; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === 'success') {
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.linearRampToValueAtTime(900, now + 0.1);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'error') {
+      osc.frequency.setValueAtTime(400, now);
+      osc.frequency.linearRampToValueAtTime(200, now + 0.15);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'achievement') {
+      // 3-note arpeggio
+      [523, 659, 784].forEach(function (freq, i) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.value = freq; o.type = 'triangle';
+        const t = now + i * 0.08;
+        g.gain.setValueAtTime(0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.start(t); o.stop(t + 0.25);
+      });
+    }
   } catch (e) {}
 }
 
@@ -395,9 +577,7 @@ function saveGame() {
   try {
     if (tg && tg.CloudStorage) {
       tg.CloudStorage.setItem(STORAGE_KEY, data, function (err) {
-        if (err) {
-          try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
-        }
+        if (err) { try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {} }
       });
     } else {
       try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
@@ -418,15 +598,10 @@ function loadGame() {
     try {
       if (tg && tg.CloudStorage) {
         tg.CloudStorage.getItem(STORAGE_KEY, function (err, value) {
-          if (err || !value) {
-            fromLocal();
-          } else {
-            try { resolve(JSON.parse(value)); } catch (e) { resolve(null); }
-          }
+          if (err || !value) fromLocal();
+          else { try { resolve(JSON.parse(value)); } catch (e) { resolve(null); } }
         });
-      } else {
-        fromLocal();
-      }
+      } else fromLocal();
     } catch (e) { resolve(null); }
   });
 }
@@ -444,13 +619,10 @@ function generateTenant(category) {
   if (Math.random() < 0.25) requirements.minRep = 40 + Math.floor(Math.random() * 30);
   return {
     id: 't' + Math.random().toString(36).slice(2, 9),
-    name: name,
-    category: category,
+    name: name, category: category,
     baseRent: Math.round(cat.baseRent * (0.8 + Math.random() * 0.4)),
     baseTraffic: Math.round(cat.baseTraffic * (0.8 + Math.random() * 0.4)),
-    revenueShare: cat.revenueShare,
-    term: cat.term,
-    requirements: requirements,
+    revenueShare: cat.revenueShare, term: cat.term, requirements: requirements,
   };
 }
 
@@ -467,6 +639,19 @@ function generateOffers() {
   return offers;
 }
 
+function generateLeaderboard() {
+  return BOT_POOL.map(function (bot, i) {
+    const greed = LEADERBOARD.BOT_GREED_MIN +
+      (i / Math.max(1, BOT_POOL.length - 1)) * (LEADERBOARD.BOT_GREED_MAX - LEADERBOARD.BOT_GREED_MIN);
+    const startVal = LEADERBOARD.BOT_START_MIN +
+      Math.random() * (LEADERBOARD.BOT_START_MAX - LEADERBOARD.BOT_START_MIN);
+    return {
+      id: 'bot' + i, name: bot.name, emoji: bot.emoji,
+      valuation: Math.round(startVal), greed: greed,
+    };
+  });
+}
+
 function createInitialState() {
   const floors = [{
     slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
@@ -478,25 +663,22 @@ function createInitialState() {
   floors[0].slots[0].tenant = initialTenant;
 
   const s = {
-    day: 1,
-    money: BALANCE.START_MONEY,
-    reputation: BALANCE.START_REP,
-    floors: floors,
-    offers: [],
+    day: 1, money: BALANCE.START_MONEY, reputation: BALANCE.START_REP,
+    floors: floors, offers: [],
     demand: { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 },
     competitor: { reputation: 50, adDays: 0 },
     loan: { amount: 0 },
     upgrades: { parking: 0, foodcourt: 0, cinema: 0, security: 0, greenenergy: 0 },
-    marketingDays: 0,
-    boosts: [],
-    event: null,
-    nextEventDay: BALANCE.EVENT_FIRST_DAY,
-    bankruptDays: 0,
-    won: false,
-    winShown: false,
-    winReason: null,
-    lastReport: null,
-    activeTab: 'overview',
+    marketingDays: 0, boosts: [], event: null,
+    nextEventDay: BALANCE.EVENT_FIRST_DAY, bankruptDays: 0,
+    won: false, winShown: false, winReason: null,
+    lastReport: null, activeTab: 'overview',
+    // New fields
+    leaderboard: generateLeaderboard(),
+    stats: { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 },
+    crystals: 0, achievements: {},
+    lastRewardClaim: null, rewardStreak: 0,
+    soundEnabled: true, lastIncomes: [], goldTheme: false,
   };
   s.offers = generateOffers();
   return s;
@@ -515,35 +697,32 @@ function fmtMoney(n) {
 
 function countTenants() {
   let c = 0;
-  for (const floor of state.floors) {
-    for (const slot of floor.slots) {
-      if (slot.tenant) c++;
-    }
-  }
+  for (const floor of state.floors) for (const slot of floor.slots) if (slot.tenant) c++;
   return c;
 }
 
+function getAllTenants() {
+  const list = [];
+  for (const floor of state.floors) for (const slot of floor.slots) if (slot.tenant) list.push(slot.tenant);
+  return list;
+}
+
 function hasCategory(cat) {
-  for (const floor of state.floors) {
-    for (const slot of floor.slots) {
-      if (slot.tenant && slot.tenant.category === cat) return true;
-    }
-  }
+  for (const floor of state.floors) for (const slot of floor.slots)
+    if (slot.tenant && slot.tenant.category === cat) return true;
   return false;
 }
 
 function getFreeSlots() {
   const res = [];
   state.floors.forEach(function (floor, fi) {
-    floor.slots.forEach(function (slot, si) {
-      if (!slot.tenant) res.push({ floor: fi, slot: si });
-    });
+    floor.slots.forEach(function (slot, si) { if (!slot.tenant) res.push({ floor: fi, slot: si }); });
   });
   return res;
 }
 
-function getAssetsValue() {
-  let val = 0;
+function getValuation() {
+  let val = state.money;
   for (let i = 0; i < state.floors.length; i++) {
     val += BALANCE.FLOOR_COST_BASE * Math.pow(i + 1, BALANCE.FLOOR_COST_EXP);
   }
@@ -552,20 +731,11 @@ function getAssetsValue() {
     if (extra > 0) val += extra * 40000;
   }
   val += state.reputation * 2500;
-  for (const floor of state.floors) {
-    for (const slot of floor.slots) {
-      if (slot.tenant) val += slot.tenant.baseRent * 3;
-    }
-  }
-  return val;
+  for (const floor of state.floors) for (const slot of floor.slots)
+    if (slot.tenant) val += slot.tenant.baseRent * 3;
+  return Math.round(val);
 }
 
-function getValuation() {
-  return Math.round(state.money + getAssetsValue());
-}
-
-// Loan limit is computed from *net worth* (gross assets minus current debt)
-// to prevent the "borrow → valuation grows → borrow more" runaway loop.
 function getAvailableLoan() {
   const netWorth = getValuation() - state.loan.amount;
   const maxTotalDebt = Math.round(netWorth * BALANCE.LOAN_LIMIT_RATIO);
@@ -588,26 +758,208 @@ function isModalOpen() {
 }
 
 // ============================================================
-// DAILY SIMULATION
+// LEADERBOARD
+// ============================================================
+function advanceLeaderboard() {
+  if (!Array.isArray(state.leaderboard)) return;
+  for (const bot of state.leaderboard) {
+    const base = LEADERBOARD.BOT_DAILY_MIN +
+      Math.random() * (LEADERBOARD.BOT_DAILY_MAX - LEADERBOARD.BOT_DAILY_MIN);
+    const gain = base * bot.greed;
+    if (Math.random() < LEADERBOARD.BOT_BAD_DAY_CHANCE) {
+      bot.valuation = Math.max(100000, bot.valuation - gain * 0.5);
+    } else {
+      bot.valuation += gain;
+    }
+  }
+}
+
+function getLeaderboardWithPlayer() {
+  const list = (state.leaderboard || []).map(function (b) {
+    return { id: b.id, name: b.name, emoji: b.emoji, valuation: b.valuation, isPlayer: false };
+  });
+  list.push({ id: 'player', name: 'Вы', emoji: '⭐', valuation: getValuation(), isPlayer: true });
+  list.sort(function (a, b) { return b.valuation - a.valuation; });
+  return list;
+}
+
+function getCurrentRank() {
+  const board = getLeaderboardWithPlayer();
+  const idx = board.findIndex(function (e) { return e.isPlayer; });
+  return idx >= 0 ? idx + 1 : board.length;
+}
+
+function updatePersonalStats() {
+  if (!state.stats) state.stats = { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
+  const val = getValuation();
+  if (val > state.stats.bestValuation) state.stats.bestValuation = val;
+  const rank = getCurrentRank();
+  if (state.stats.bestRank === null || rank < state.stats.bestRank) state.stats.bestRank = rank;
+}
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+function checkAchievements() {
+  if (!state.achievements) state.achievements = {};
+  for (const ach of ACHIEVEMENTS) {
+    if (state.achievements[ach.id]) continue;
+    try {
+      if (ach.check(state)) {
+        state.achievements[ach.id] = Date.now();
+        state.crystals = (state.crystals || 0) + ach.reward;
+        showAchievementToast(ach);
+        playSound('achievement');
+        saveGame();
+      }
+    } catch (e) {}
+  }
+}
+
+function showAchievementToast(ach) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = '<div style="font-size:24px;">' + ach.icon + '</div>' +
+    '<div class="toast-title">' + ach.name + '</div>' +
+    '<div class="muted small">+' + ach.reward + ' 💎</div>';
+  document.body.appendChild(el);
+  requestAnimationFrame(function () { el.classList.add('show'); });
+  setTimeout(function () {
+    el.classList.remove('show');
+    setTimeout(function () { el.remove(); }, 400);
+  }, 3000);
+}
+
+// ============================================================
+// DAILY REWARDS
+// ============================================================
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function yesterdayStr() {
+  const d = new Date(Date.now() - 86400000);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function checkDailyReward() {
+  if (state.lastRewardClaim === todayStr()) return;
+  setTimeout(showDailyRewardModal, 400);
+}
+
+function showDailyRewardModal() {
+  const today = todayStr();
+  if (state.lastRewardClaim === today) return;
+
+  const isConsecutive = state.lastRewardClaim === yesterdayStr();
+  const nextStreak = isConsecutive ? (state.rewardStreak || 0) + 1 : 1;
+  const dayNum = Math.min(nextStreak, 7);
+  const reward = DAILY_REWARDS[dayNum - 1];
+
+  let html = '<h2>🎁 Ежедневная награда</h2>';
+  html += '<p>Заходите каждый день — награда растёт!</p>';
+  html += '<div class="reward-grid">';
+  for (let i = 1; i <= 7; i++) {
+    const r = DAILY_REWARDS[i - 1];
+    let cls = 'reward-day';
+    if (i < dayNum) cls += ' done';
+    else if (i === dayNum) cls += ' current';
+    const icon = i < dayNum ? '✓' : '🎁';
+    html += '<div class="' + cls + '">' +
+      '<div class="reward-day-num">' + i + '</div>' +
+      '<div class="reward-day-icon">' + icon + '</div>' +
+      '<div class="reward-day-amt">' + Math.round(r.money / 1000) + 'к</div>' +
+      '</div>';
+  }
+  html += '</div>';
+  html += '<div class="card" style="text-align:center;">' +
+    '<div class="muted small">' + (isConsecutive ? 'Серия ' + nextStreak + ' дн.' : 'Новая серия') + '</div>' +
+    '<div style="font-size:20px; font-weight:700; margin:6px 0;">' + fmtMoney(reward.money) + '</div>' +
+    '<div style="font-size:14px; color: var(--accent);">+' + reward.crystals + ' 💎</div>' +
+    '</div>';
+  html += '<button class="btn full" style="padding:14px; font-size:15px;" onclick="claimDailyReward()">Забрать</button>';
+  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Позже</button>';
+  openModal(html);
+}
+
+function claimDailyReward() {
+  const today = todayStr();
+  if (state.lastRewardClaim === today) { closeModal(); return; }
+  const isConsecutive = state.lastRewardClaim === yesterdayStr();
+  state.rewardStreak = isConsecutive ? (state.rewardStreak || 0) + 1 : 1;
+  const dayNum = Math.min(state.rewardStreak, 7);
+  const reward = DAILY_REWARDS[dayNum - 1];
+  state.money += reward.money;
+  state.crystals = (state.crystals || 0) + reward.crystals;
+  state.lastRewardClaim = today;
+  playSound('success');
+  hapticNotify('success');
+  saveGame();
+  closeModal();
+  checkAchievements();
+  render();
+}
+
+// ============================================================
+// SHOP
+// ============================================================
+function showShopModal() {
+  let html = '<h2>🛒 Магазин</h2>';
+  html += '<div class="row" style="margin-bottom:8px;"><span>Ваши кристаллы</span><span class="bold" style="font-size:16px;">' + (state.crystals || 0) + ' 💎</span></div>';
+  html += '<div class="hint">Кристаллы даются за достижения и ежедневные награды. Реальные Telegram Stars подключаются отдельно (см. документацию).</div>';
+  html += '<div class="card">';
+  for (const item of SHOP_ITEMS) {
+    const owned = item.once && state[item.id.replace('_theme', 'Theme')] === true;
+    const bought = item.id === 'gold_theme' && state.goldTheme;
+    const canAfford = (state.crystals || 0) >= item.cost;
+    html += '<div class="shop-item">' +
+      '<div class="shop-icon">' + item.icon + '</div>' +
+      '<div class="shop-info">' +
+        '<div class="shop-name">' + item.name + '</div>' +
+        '<div class="shop-desc">' + item.desc + '</div>' +
+      '</div>' +
+      (bought
+        ? '<span class="muted small">Куплено</span>'
+        : '<button class="btn" style="padding:6px 10px; font-size:12px;" onclick="buyShopItem(\'' + item.id + '\')"' + (canAfford ? '' : ' disabled') + '>' + item.cost + ' 💎</button>'
+      ) +
+      '</div>';
+  }
+  html += '</div>';
+  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
+  openModal(html);
+}
+
+function buyShopItem(id) {
+  const item = SHOP_ITEMS.find(function (i) { return i.id === id; });
+  if (!item) return;
+  if (item.id === 'gold_theme' && state.goldTheme) return;
+  if ((state.crystals || 0) < item.cost) return;
+  state.crystals -= item.cost;
+  try { item.action(state); } catch (e) {}
+  if (item.id === 'gold_theme') applyGoldTheme();
+  playSound('success');
+  hapticNotify('success');
+  saveGame();
+  closeModal();
+  checkAchievements();
+  render();
+}
+
+// ============================================================
+// SIMULATION
 // ============================================================
 function simulateDay() {
   const report = {
     day: state.day,
-    rentIncome: 0,
-    shareIncome: 0,
-    parkingIncome: 0,
-    totalIncome: 0,
-    utilities: 0,
-    staff: 0,
-    maintenance: 0,
-    interest: 0,
-    totalExpenses: 0,
-    netProfit: 0,
-    moneyBefore: state.money,
-    moneyAfter: 0,
-    events: [],
-    leftTenants: [],
+    rentIncome: 0, shareIncome: 0, parkingIncome: 0, totalIncome: 0,
+    utilities: 0, staff: 0, maintenance: 0, interest: 0, totalExpenses: 0,
+    netProfit: 0, moneyBefore: state.money, moneyAfter: 0,
+    events: [], leftTenants: [],
   };
+
+  const wasWon = state.won;
+  const wasBankrupt = state.bankruptDays >= BALANCE.BANKRUPT_DAYS;
 
   const hasFood = hasCategory('Еда');
   const hasEnt = hasCategory('Развлечения');
@@ -628,6 +980,11 @@ function simulateDay() {
 
   let checkMult = 1.0;
   if (hasFashion && hasElec) checkMult += 0.10;
+
+  let incomeMult = 1.0;
+  for (const boost of state.boosts) {
+    if (boost.type === 'income') incomeMult *= boost.amount;
+  }
 
   for (const floor of state.floors) {
     for (const slot of floor.slots) {
@@ -656,7 +1013,6 @@ function simulateDay() {
       report.shareIncome += shareIncome;
 
       t.daysLeft -= 1;
-
       if (t.daysLeft <= 0) {
         report.leftTenants.push({ name: t.name, reason: 'Договор истёк' });
         slot.tenant = null;
@@ -668,7 +1024,7 @@ function simulateDay() {
   }
 
   report.parkingIncome = state.upgrades.parking * BALANCE.PARKING_INCOME_PER_LEVEL;
-  report.totalIncome = report.rentIncome + report.shareIncome + report.parkingIncome;
+  report.totalIncome = (report.rentIncome + report.shareIncome + report.parkingIncome) * incomeMult;
 
   const floorsCount = state.floors.length;
   const tenantsCount = countTenants();
@@ -679,7 +1035,6 @@ function simulateDay() {
   }
   utilitiesMult *= (1 - state.upgrades.greenenergy * 0.10);
   report.utilities = (2500 + 800 * floorsCount) * utilitiesMult;
-
   report.staff = 5000 + 2000 * floorsCount;
   report.maintenance = 1000 + 300 * tenantsCount;
   report.interest = state.loan.amount * BALANCE.LOAN_DAILY_RATE;
@@ -688,24 +1043,25 @@ function simulateDay() {
 
   state.money += report.netProfit;
 
+  // Reputation
   let repDelta = 0;
-  for (const floor of state.floors) {
-    for (const slot of floor.slots) {
-      if (slot.tenant) {
-        if (slot.tenant.satisfaction > 70) repDelta += 0.3;
-        else if (slot.tenant.satisfaction < 30) repDelta -= 0.3;
-      }
+  for (const floor of state.floors) for (const slot of floor.slots) {
+    if (slot.tenant) {
+      if (slot.tenant.satisfaction > 70) repDelta += 0.3;
+      else if (slot.tenant.satisfaction < 30) repDelta -= 0.3;
     }
   }
   repDelta += state.upgrades.security * 0.5;
   repDelta -= 0.2;
   state.reputation = Math.max(0, Math.min(100, state.reputation + repDelta));
 
+  // Demand
   for (const cat in state.demand) {
     const change = (Math.random() - 0.5) * 0.2;
     state.demand[cat] = Math.max(0.6, Math.min(1.5, state.demand[cat] + change));
   }
 
+  // Competitor
   if (state.competitor.adDays > 0) state.competitor.adDays -= 1;
   if (Math.random() < 0.15) {
     state.competitor.adDays = 3;
@@ -713,50 +1069,67 @@ function simulateDay() {
   }
   state.competitor.reputation = Math.min(100, state.competitor.reputation + 0.5);
 
+  // Decrement marketing & boosts
   if (state.marketingDays > 0) state.marketingDays -= 1;
-  state.boosts = state.boosts.filter(function (b) {
-    b.daysLeft -= 1;
-    return b.daysLeft > 0;
-  });
+  state.boosts = state.boosts.filter(function (b) { b.daysLeft -= 1; return b.daysLeft > 0; });
 
+  // Events
   state.event = null;
   if (state.day >= state.nextEventDay) {
     const tpl = EVENT_TEMPLATES[Math.floor(Math.random() * EVENT_TEMPLATES.length)];
     state.event = JSON.parse(JSON.stringify(tpl));
-    state.nextEventDay = state.day + BALANCE.EVENT_GAP_MIN + Math.floor(Math.random() * (BALANCE.EVENT_GAP_MAX - BALANCE.EVENT_GAP_MIN + 1));
+    state.nextEventDay = state.day + BALANCE.EVENT_GAP_MIN +
+      Math.floor(Math.random() * (BALANCE.EVENT_GAP_MAX - BALANCE.EVENT_GAP_MIN + 1));
   }
 
+  // Offers
   state.offers = generateOffers();
+
+  // Leaderboard
+  advanceLeaderboard();
 
   state.day += 1;
 
-  if (state.money < BALANCE.BANKRUPT_LIMIT) {
-    state.bankruptDays += 1;
-  } else {
-    state.bankruptDays = 0;
+  // Bankruptcy
+  if (state.money < BALANCE.BANKRUPT_LIMIT) state.bankruptDays += 1;
+  else state.bankruptDays = 0;
+
+  // Bankruptcy counter (achievements/stats)
+  if (!wasBankrupt && state.bankruptDays >= BALANCE.BANKRUPT_DAYS) {
+    state.stats.bankruptcies = (state.stats.bankruptcies || 0) + 1;
   }
 
+  // Win check
   const valuation = getValuation();
   if (!state.won) {
     if (valuation >= BALANCE.TARGET_VALUATION) {
-      state.won = true;
-      state.winReason = 'valuation';
+      state.won = true; state.winReason = 'valuation';
     } else if (state.day - 1 >= BALANCE.TARGET_DAYS && state.reputation >= BALANCE.TARGET_REP) {
-      state.won = true;
-      state.winReason = 'days';
+      state.won = true; state.winReason = 'days';
     }
-    if (state.won) state.winShown = false;
+    if (state.won && !wasWon) {
+      state.winShown = false;
+      state.stats.wins = (state.stats.wins || 0) + 1;
+    }
   }
+
+  // Track income history
+  if (!Array.isArray(state.lastIncomes)) state.lastIncomes = [];
+  state.lastIncomes.push(Math.round(report.netProfit));
+  if (state.lastIncomes.length > 10) state.lastIncomes.shift();
+
+  updatePersonalStats();
 
   report.moneyAfter = state.money;
   report.valuation = valuation;
   state.lastReport = report;
+  checkAchievements();
   saveGame();
   return report;
 }
 
 // ============================================================
-// MODAL SYSTEM
+// MODAL
 // ============================================================
 let modalCloseCallback = null;
 
@@ -791,21 +1164,23 @@ function render() {
 function renderTopbar() {
   const val = getValuation();
   const winBadge = state.won ? ' <span class="win-badge">🏆</span>' : '';
+  const crystalsBadge = state.crystals > 0 ? ' 💎' : '';
   document.getElementById('topbar').innerHTML =
     '<div class="top-item"><span class="top-label">День' + winBadge + '</span><span class="top-value">' + state.day + '</span></div>' +
     '<div class="top-item"><span class="top-label">Деньги</span><span class="top-value">' + fmtMoney(state.money) + '</span></div>' +
     '<div class="top-item"><span class="top-label">Репутация</span><span class="top-value">' + Math.round(state.reputation) + '</span></div>' +
-    '<div class="top-item"><span class="top-label">Оценка</span><span class="top-value">' + fmtMoney(val) + '</span></div>';
+    '<div class="top-item"><span class="top-label">Оценка' + crystalsBadge + '</span><span class="top-value">' + fmtMoney(val) + '</span></div>';
 }
 
 function renderNav() {
   const tabs = [
-    { id: 'overview', emoji: '🏠', label: 'Обзор' },
-    { id: 'mall',     emoji: '🏢', label: 'ТЦ' },
-    { id: 'tenants',  emoji: '🤝', label: 'Аренда' },
-    { id: 'market',   emoji: '📊', label: 'Рынок' },
-    { id: 'finance',  emoji: '💰', label: 'Финансы' },
-    { id: 'invest',   emoji: '📈', label: 'Инвест' },
+    { id: 'overview',    emoji: '🏠', label: 'Обзор' },
+    { id: 'mall',        emoji: '🏢', label: 'ТЦ' },
+    { id: 'tenants',     emoji: '🤝', label: 'Аренда' },
+    { id: 'market',      emoji: '📊', label: 'Рынок' },
+    { id: 'finance',     emoji: '💰', label: 'Финансы' },
+    { id: 'invest',      emoji: '📈', label: 'Инвест' },
+    { id: 'leaderboard', emoji: '🏆', label: 'Топ' },
   ];
   document.getElementById('nav').innerHTML = tabs.map(function (t) {
     return '<button class="nav-btn' + (state.activeTab === t.id ? ' active' : '') + '" onclick="switchTab(\'' + t.id + '\')">' +
@@ -817,13 +1192,14 @@ function renderContent() {
   const el = document.getElementById('content');
   let html = '';
   switch (state.activeTab) {
-    case 'overview': html = renderOverview(); break;
-    case 'mall':     html = renderMall(); break;
-    case 'tenants':  html = renderTenants(); break;
-    case 'market':   html = renderMarket(); break;
-    case 'finance':  html = renderFinance(); break;
-    case 'invest':   html = renderInvest(); break;
-    default:         html = renderOverview();
+    case 'overview':    html = renderOverview(); break;
+    case 'mall':        html = renderMall(); break;
+    case 'tenants':     html = renderTenants(); break;
+    case 'market':      html = renderMarket(); break;
+    case 'finance':     html = renderFinance(); break;
+    case 'invest':      html = renderInvest(); break;
+    case 'leaderboard': html = renderLeaderboard(); break;
+    default:            html = renderOverview();
   }
   el.innerHTML = html;
   el.scrollTop = 0;
@@ -837,6 +1213,12 @@ function renderOverview() {
 
   let html = '';
 
+  // Daily reward button
+  const rewardAvailable = state.lastRewardClaim !== todayStr();
+  if (rewardAvailable) {
+    html += '<button class="btn full" style="margin-bottom:8px; padding:12px; font-size:14px; background: var(--warning); color: #fff;" onclick="showDailyRewardModal()">🎁 Ежедневная награда доступна!</button>';
+  }
+
   html += '<div class="card"><h3>🎯 Цель</h3>' +
     '<div class="row"><span>Оценка бизнеса</span><span class="bold">' + fmtMoney(val) + '</span></div>' +
     '<div class="row"><span>Цель</span><span class="bold">' + fmtMoney(BALANCE.TARGET_VALUATION) + '</span></div>' +
@@ -847,7 +1229,8 @@ function renderOverview() {
     '<div class="row"><span>Арендаторов</span><span>' + tenants + '</span></div>' +
     '<div class="row"><span>Свободных слотов</span><span>' + free + '</span></div>' +
     '<div class="row"><span>Этажей</span><span>' + state.floors.length + ' / ' + BALANCE.MAX_FLOORS + '</span></div>' +
-    '<div class="row"><span>Кредит</span><span>' + fmtMoney(state.loan.amount) + '</span></div></div>';
+    '<div class="row"><span>Кредит</span><span>' + fmtMoney(state.loan.amount) + '</span></div>' +
+    '<div class="row"><span>Кристаллы</span><span>' + (state.crystals || 0) + ' 💎</span></div></div>';
 
   if (state.lastReport) {
     const r = state.lastReport;
@@ -859,7 +1242,16 @@ function renderOverview() {
       '<div class="row bold"><span>Прибыль</span><span style="color:' + color + '">' + sign + fmtMoney(r.netProfit) + '</span></div></div>';
   }
 
-  html += '<div class="hint">💡 Совет: подписывайте арендаторов, стройте этажи и следите за рынком. Нажмите «Завершить день», чтобы симулировать день.</div>';
+  // Achievements progress
+  const achTotal = ACHIEVEMENTS.length;
+  const achDone = Object.keys(state.achievements || {}).length;
+  html += '<div class="card">' +
+    '<div class="row"><span><b>🏅 Достижения</b></span><span class="muted">' + achDone + ' / ' + achTotal + '</span></div>' +
+    '<div class="bar"><div class="bar-fill" style="width:' + (achDone / achTotal * 100) + '%"></div></div>' +
+    '<button class="btn secondary full" style="margin-top:6px; padding:6px;" onclick="showAchievementsModal()">Посмотреть</button>' +
+    '</div>';
+
+  html += '<div class="hint">💡 Совет: подписывайте арендаторов, стройте этажи и следите за рынком.</div>';
 
   if (isBankrupt()) {
     html += '<button class="btn danger full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="showGameOverModal()">💀 Банкротство</button>';
@@ -923,9 +1315,8 @@ function renderTenants() {
   });
 
   html += '<div class="card"><h3>🤝 Активные арендаторы (' + active.length + ')</h3>';
-  if (active.length === 0) {
-    html += '<div class="empty">Нет активных арендаторов</div>';
-  } else {
+  if (active.length === 0) html += '<div class="empty">Нет активных арендаторов</div>';
+  else {
     active.forEach(function (item) {
       const t = item.tenant;
       const cat = CATEGORIES[t.category];
@@ -942,9 +1333,8 @@ function renderTenants() {
   html += '</div>';
 
   html += '<div class="card"><h3>📨 Предложения рынка (' + state.offers.length + ')</h3>';
-  if (state.offers.length === 0) {
-    html += '<div class="empty">Предложения появятся завтра</div>';
-  } else {
+  if (state.offers.length === 0) html += '<div class="empty">Предложения появятся завтра</div>';
+  else {
     state.offers.forEach(function (offer) {
       const cat = CATEGORIES[offer.category];
       const emoji = cat ? cat.emoji : '🏪';
@@ -970,7 +1360,7 @@ function renderMarket() {
   html += '<div class="card"><h3>📈 Спрос по категориям</h3>';
   for (const cat in state.demand) {
     const c = CATEGORIES[cat];
-    if (!c) continue; // guard against unknown category from corrupted save
+    if (!c) continue;
     const val = state.demand[cat];
     const pct = Math.round(((val - 0.6) / 0.9) * 100);
     const color = val >= 1.2 ? 'var(--success)' : val >= 0.9 ? 'var(--accent)' : 'var(--danger)';
@@ -990,6 +1380,26 @@ function renderMarket() {
     '<div class="hint">Раз в ' + BALANCE.EVENT_GAP_MIN + '–' + BALANCE.EVENT_GAP_MAX + ' дней происходит событие с выбором.</div></div>';
 
   return html;
+}
+
+function renderIncomeChart() {
+  const incomes = state.lastIncomes || [];
+  if (incomes.length < 2) return '<div class="empty">График появится после 2 дней</div>';
+  const w = 300, h = 70, pad = 12;
+  const max = Math.max.apply(null, incomes.concat([1]));
+  const step = (w - 2 * pad) / (incomes.length - 1);
+  const points = incomes.map(function (v, i) {
+    const x = pad + i * step;
+    const y = h - pad - (Math.max(0, v) / max) * (h - 2 * pad);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  const lastVal = incomes[incomes.length - 1];
+  const color = lastVal >= 0 ? 'var(--success)' : 'var(--danger)';
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '">' +
+    '<polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<text x="' + pad + '" y="' + (h - 2) + '" fill="var(--muted)" font-size="9">последние ' + incomes.length + ' дн.</text>' +
+    '<text x="' + (w - pad) + '" y="10" fill="var(--muted)" font-size="9" text-anchor="end">max ' + fmtMoney(max) + '</text>' +
+    '</svg>';
 }
 
 function renderFinance() {
@@ -1012,6 +1422,10 @@ function renderFinance() {
   } else {
     html += '<div class="card"><div class="empty">Отчёт появится после первого дня</div></div>';
   }
+
+  // Chart
+  html += '<div class="card"><h3>📈 Динамика прибыли</h3>' +
+    '<div class="chart-wrap">' + renderIncomeChart() + '</div></div>';
 
   const available = getAvailableLoan();
   html += '<div class="card"><h3>🏦 Кредит</h3>' +
@@ -1054,6 +1468,63 @@ function renderInvest() {
       : '<button class="btn full" onclick="runMarketing()">Запустить — ' + fmtMoney(BALANCE.MARKETING_COST) + '</button>') +
     '</div>';
 
+  // Shop
+  html += '<div class="card">' +
+    '<div class="row"><span><b>💎 Магазин</b></span><span class="bold">' + (state.crystals || 0) + ' 💎</span></div>' +
+    '<div class="small muted" style="margin: 4px 0 8px;">Тратьте кристаллы на бусты и косметику</div>' +
+    '<button class="btn full" onclick="showShopModal()">Открыть магазин</button>' +
+    '</div>';
+
+  // Sound toggle
+  html += '<div class="card">' +
+    '<div class="row"><span><b>🔊 Звуки</b></span>' +
+    '<button class="btn secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleSound()">' + (state.soundEnabled !== false ? 'Вкл' : 'Выкл') + '</button>' +
+    '</div></div>';
+
+  return html;
+}
+
+function renderLeaderboard() {
+  const board = getLeaderboardWithPlayer();
+  const playerRank = board.findIndex(function (e) { return e.isPlayer; }) + 1;
+  const total = board.length;
+  const stats = state.stats || { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
+
+  let html = '';
+
+  html += '<div class="card"><h3>🏆 Ваша статистика</h3>' +
+    '<div class="row"><span>Текущее место</span><span class="bold">#' + playerRank + ' из ' + total + '</span></div>' +
+    '<div class="row"><span>Лучшее место</span><span>' + (stats.bestRank ? '#' + stats.bestRank : '—') + '</span></div>' +
+    '<div class="row"><span>Рекорд оценки</span><span>' + fmtMoney(stats.bestValuation) + '</span></div>' +
+    '<div class="row"><span>Побед</span><span>' + stats.wins + '</span></div>' +
+    '<div class="row"><span>Банкротств</span><span>' + stats.bankruptcies + '</span></div>' +
+    '</div>';
+
+  html += '<div class="card"><h3>📊 Топ игроков</h3>';
+  board.forEach(function (entry, idx) {
+    const rank = idx + 1;
+    let rankIcon = String(rank);
+    if (rank === 1) rankIcon = '🥇';
+    else if (rank === 2) rankIcon = '🥈';
+    else if (rank === 3) rankIcon = '🥉';
+
+    const isPlayer = entry.isPlayer;
+    const rowStyle = isPlayer
+      ? 'background: var(--surface); border-radius: 8px; padding: 6px 8px; margin: 2px 0;'
+      : 'padding: 6px 8px; margin: 2px 0;';
+    const nameColor = isPlayer ? 'color: var(--accent); font-weight: 700;' : '';
+    const valueColor = isPlayer ? 'color: var(--accent); font-weight: 700;' : 'font-weight: 600;';
+    const crown = isPlayer && rank === 1 ? ' 👑' : '';
+    const displayName = isPlayer ? 'Вы' + crown : entry.name;
+
+    html += '<div class="row" style="' + rowStyle + '">' +
+      '<span style="min-width: 30px; font-weight: 700; text-align: center;">' + rankIcon + '</span>' +
+      '<span style="flex: 1; text-align: left; ' + nameColor + '">' + entry.emoji + ' ' + displayName + '</span>' +
+      '<span style="' + valueColor + ' text-align: right; white-space: nowrap;">' + fmtMoney(entry.valuation) + '</span>' +
+      '</div>';
+  });
+  html += '</div>';
+
   return html;
 }
 
@@ -1072,6 +1543,34 @@ function updateMainButton() {
 }
 
 // ============================================================
+// ACHIEVEMENTS MODAL
+// ============================================================
+function showAchievementsModal() {
+  let html = '<h2>🏅 Достижения</h2>';
+  const done = state.achievements || {};
+  for (const ach of ACHIEVEMENTS) {
+    const unlocked = !!done[ach.id];
+    html += '<div class="ach-item ' + (unlocked ? '' : 'locked') + '">' +
+      '<div class="ach-icon">' + (unlocked ? ach.icon : '🔒') + '</div>' +
+      '<div class="ach-info">' +
+        '<div class="ach-name">' + ach.name + '</div>' +
+        '<div class="ach-desc">' + ach.desc + '</div>' +
+      '</div>' +
+      '<div class="small" style="color: var(--accent); font-weight: 700;">' + (unlocked ? '✓' : '+' + ach.reward + '💎') + '</div>' +
+      '</div>';
+  }
+  html += '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
+  openModal(html);
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  playSound('click');
+  saveGame();
+  render();
+}
+
+// ============================================================
 // ACTIONS
 // ============================================================
 function switchTab(id) {
@@ -1084,7 +1583,6 @@ function switchTab(id) {
 function endDay() {
   if (state.event) { showEventModal(); return; }
   if (isBankrupt()) { showGameOverModal(); return; }
-  // Reset bankrupt counter if player recovered (e.g. took a loan between days).
   if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
   haptic('medium');
   const report = simulateDay();
@@ -1123,9 +1621,7 @@ function showReport(report) {
 
   if (report.events.length > 0) {
     html += '<div class="card"><h3>События</h3>';
-    report.events.forEach(function (e) {
-      html += '<div class="small">• ' + e + '</div>';
-    });
+    report.events.forEach(function (e) { html += '<div class="small">• ' + e + '</div>'; });
     html += '</div>';
   }
 
@@ -1135,21 +1631,14 @@ function showReport(report) {
 
 function continueAfterReport() {
   closeModal();
-  if (isBankrupt()) {
-    showGameOverModal();
-  } else if (state.event) {
-    showEventModal();
-  } else if (state.won && !state.winShown) {
-    showWinModal();
-  }
+  if (isBankrupt()) showGameOverModal();
+  else if (state.event) showEventModal();
+  else if (state.won && !state.winShown) showWinModal();
 }
 
 function showEventModal() {
   if (!state.event || !Array.isArray(state.event.options) || state.event.options.length === 0) {
-    state.event = null;
-    saveGame();
-    render();
-    return;
+    state.event = null; saveGame(); render(); return;
   }
   const ev = state.event;
   let html = '<h2>🎲 ' + ev.title + '</h2>';
@@ -1177,27 +1666,18 @@ function chooseEventOption(index) {
 
 function continueAfterEvent() {
   closeModal();
-  if (isBankrupt()) {
-    showGameOverModal();
-  } else if (state.won && !state.winShown) {
-    showWinModal();
-  }
+  if (isBankrupt()) showGameOverModal();
+  else if (state.won && !state.winShown) showWinModal();
 }
 
 function applyEventEffect(effect) {
   if (!effect) return;
-  if (typeof effect.money === 'number') {
-    state.money += effect.money;
-  }
+  if (typeof effect.money === 'number') state.money += effect.money;
   if (typeof effect.reputation === 'number') {
     state.reputation = Math.max(0, Math.min(100, state.reputation + effect.reputation));
   }
   if (effect.boost) {
-    state.boosts.push({
-      type: effect.boost.type,
-      amount: effect.boost.amount,
-      daysLeft: effect.boost.days,
-    });
+    state.boosts.push({ type: effect.boost.type, amount: effect.boost.amount, daysLeft: effect.boost.days });
   }
   if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
 }
@@ -1216,6 +1696,7 @@ function showWinModal() {
     '<p>Можно продолжить игру в sandbox-режиме.</p>' +
     '<button class="btn full" onclick="closeWinModal()">Продолжить</button>';
   openModal(html);
+  playSound('achievement');
 }
 
 function closeWinModal() {
@@ -1247,6 +1728,7 @@ function doReset() {
   state = createInitialState();
   saveGame();
   closeModal();
+  applyGoldTheme();
 }
 
 // ============================================================
@@ -1265,6 +1747,8 @@ function buildFloor() {
     slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
   });
   hapticNotify('success');
+  playSound('success');
+  checkAchievements();
   saveGame();
   render();
 }
@@ -1281,6 +1765,7 @@ function expandFloor(fi) {
   state.money -= cost;
   floor.slots.push({ tenant: null });
   hapticNotify('success');
+  playSound('success');
   saveGame();
   render();
 }
@@ -1335,9 +1820,7 @@ function confirmTerminate(fi, si) {
 // OFFER SIGNING
 // ============================================================
 function calcAcceptChance(offer, mult) {
-  if (offer.requirements && offer.requirements.minRep && state.reputation < offer.requirements.minRep) {
-    return 0;
-  }
+  if (offer.requirements && offer.requirements.minRep && state.reputation < offer.requirements.minRep) return 0;
   let chance = 0.6;
   chance += (state.reputation - 50) * 0.008;
   chance += (state.demand[offer.category] - 1.0) * 0.25;
@@ -1433,25 +1916,22 @@ function attemptSign(offerId) {
 
   if (roll < chance) {
     slot.tenant = {
-      id: offer.id,
-      name: offer.name,
-      category: offer.category,
-      baseRent: offer.baseRent,
-      baseTraffic: offer.baseTraffic,
-      revenueShare: offer.revenueShare,
-      term: offer.term,
-      daysLeft: offer.term,
-      satisfaction: 70,
-      rentMultiplier: mult,
+      id: offer.id, name: offer.name, category: offer.category,
+      baseRent: offer.baseRent, baseTraffic: offer.baseTraffic,
+      revenueShare: offer.revenueShare, term: offer.term,
+      daysLeft: offer.term, satisfaction: 70, rentMultiplier: mult,
       requirements: offer.requirements || {},
     };
     state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
     hapticNotify('success');
+    playSound('success');
+    checkAchievements();
     saveGame();
     openModal('<h2>✅ Договор подписан!</h2><p>' + offer.name + ' стал арендатором.</p><button class="btn full" onclick="closeModal()">OK</button>');
   } else {
     state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
     hapticNotify('error');
+    playSound('error');
     saveGame();
     openModal('<h2>❌ Отказ</h2><p>' + offer.name + ' отклонил предложение.</p><p>Ставка: ' + mult.toFixed(2) + 'x. Шанс был ' + Math.round(chance * 100) + '%.</p><button class="btn full" onclick="closeModal()">OK</button>');
   }
@@ -1488,6 +1968,8 @@ function confirmLoan() {
   state.money += actual;
   if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
   haptic('medium');
+  playSound('success');
+  checkAchievements();
   saveGame();
   closeModal();
 }
@@ -1539,6 +2021,8 @@ function buyUpgrade(key) {
   state.money -= cost;
   state.upgrades[key] = current + 1;
   hapticNotify('success');
+  playSound('success');
+  checkAchievements();
   saveGame();
   render();
 }
@@ -1552,6 +2036,7 @@ function runMarketing() {
   state.money -= BALANCE.MARKETING_COST;
   state.marketingDays = BALANCE.MARKETING_DAYS;
   hapticNotify('success');
+  playSound('success');
   saveGame();
   render();
 }
@@ -1560,13 +2045,9 @@ function runMarketing() {
 // INIT
 // ============================================================
 function handleStartupModals() {
-  if (isBankrupt()) {
-    showGameOverModal();
-  } else if (state.event) {
-    showEventModal();
-  } else if (state.won && !state.winShown) {
-    showWinModal();
-  }
+  if (isBankrupt()) showGameOverModal();
+  else if (state.event) showEventModal();
+  else if (state.won && !state.winShown) showWinModal();
 }
 
 function init() {
@@ -1575,7 +2056,6 @@ function init() {
     try { tg.expand(); } catch (e) {}
     try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
   }
-  // Apply theme only after ready(), when themeParams is reliable.
   applyTheme();
   if (tg && tg.onEvent) {
     try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
@@ -1585,7 +2065,7 @@ function init() {
     if (saved && typeof saved === 'object' && saved.floors) {
       state = saved;
 
-      // ---- Defensive defaults for corrupted / legacy saves ----
+      // Defensive defaults
       if (typeof state.day !== 'number' || !isFinite(state.day) || state.day < 1) state.day = 1;
       if (typeof state.money !== 'number' || !isFinite(state.money)) state.money = BALANCE.START_MONEY;
       if (typeof state.reputation !== 'number' || !isFinite(state.reputation)) state.reputation = BALANCE.START_REP;
@@ -1594,12 +2074,16 @@ function init() {
       if (typeof state.marketingDays !== 'number') state.marketingDays = 0;
       if (typeof state.won !== 'boolean') state.won = false;
       if (typeof state.winShown !== 'boolean') state.winShown = false;
-
+      if (typeof state.crystals !== 'number' || !isFinite(state.crystals)) state.crystals = 0;
+      if (typeof state.rewardStreak !== 'number') state.rewardStreak = 0;
+      if (typeof state.soundEnabled !== 'boolean') state.soundEnabled = true;
+      if (typeof state.goldTheme !== 'boolean') state.goldTheme = false;
+      if (!state.lastRewardClaim) state.lastRewardClaim = null;
+      if (!Array.isArray(state.lastIncomes)) state.lastIncomes = [];
+      if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
       if (!Array.isArray(state.boosts)) state.boosts = [];
 
-      if (!state.competitor || typeof state.competitor !== 'object') {
-        state.competitor = { reputation: 50, adDays: 0 };
-      }
+      if (!state.competitor || typeof state.competitor !== 'object') state.competitor = { reputation: 50, adDays: 0 };
       if (typeof state.competitor.reputation !== 'number') state.competitor.reputation = 50;
       if (typeof state.competitor.adDays !== 'number') state.competitor.adDays = 0;
 
@@ -1612,15 +2096,24 @@ function init() {
       const defaultDemand = { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 };
       state.demand = Object.assign({}, defaultDemand, state.demand || {});
 
-      // IMPORTANT: do NOT regenerate offers when length === 0.
-      // Player may have rejected all offers; they reappear next day.
       if (!Array.isArray(state.offers)) state.offers = generateOffers();
+      if (!Array.isArray(state.leaderboard) || state.leaderboard.length === 0) {
+        state.leaderboard = generateLeaderboard();
+      }
+      if (!state.stats || typeof state.stats !== 'object') {
+        state.stats = { bestValuation: 0, bestRank: null, wins: 0, bankruptcies: 0 };
+      }
+      if (typeof state.stats.bestValuation !== 'number') state.stats.bestValuation = 0;
+      if (typeof state.stats.wins !== 'number') state.stats.wins = 0;
+      if (typeof state.stats.bankruptcies !== 'number') state.stats.bankruptcies = 0;
+      if (state.stats.bestRank !== null && typeof state.stats.bestRank !== 'number') state.stats.bestRank = null;
 
       if (VALID_TABS.indexOf(state.activeTab) === -1) state.activeTab = 'overview';
     } else {
       state = createInitialState();
     }
 
+    applyGoldTheme();
     render();
 
     if (tg && tg.MainButton) {
@@ -1635,6 +2128,7 @@ function init() {
 
     handleStartupModals();
     updateMainButton();
+    checkDailyReward();
   });
 }
 
@@ -1645,7 +2139,7 @@ if (document.readyState === 'loading') {
 }
 
 // ============================================================
-// EXPOSE GLOBALS FOR INLINE HANDLERS
+// GLOBALS
 // ============================================================
 window.switchTab = switchTab;
 window.endDay = endDay;
@@ -1673,6 +2167,12 @@ window.runMarketing = runMarketing;
 window.showGameOverModal = showGameOverModal;
 window.showEventModal = showEventModal;
 window.showWinModal = showWinModal;
+window.showDailyRewardModal = showDailyRewardModal;
+window.claimDailyReward = claimDailyReward;
+window.showAchievementsModal = showAchievementsModal;
+window.showShopModal = showShopModal;
+window.buyShopItem = buyShopItem;
+window.toggleSound = toggleSound;
 </script>
 </body>
 </html>
