@@ -1,398 +1,1678 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090d18">
-<title>TTkoreec game</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mall Empire</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#141b2b;--panel2:#1b263b;--text:#f4f7ff;--muted:#91a0bb;--gold:#ffd45b;--blue:#69c8ff;--green:#62e6a0}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#1b2b4a 0,var(--bg) 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{max-width:520px;margin:auto;padding:20px 16px 34px}
-.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}
-.brand{font-weight:900;letter-spacing:1.5px}
-.pill{font-size:11px;color:var(--green);border:1px solid #285e4a;border-radius:20px;padding:5px 9px}
-.panel{background:linear-gradient(145deg,#182238,#111827);border:1px solid #273550;border-radius:22px;padding:18px;box-shadow:0 12px 35px #0005;margin-bottom:14px}
-.center{text-align:center}
-.muted{color:var(--muted);font-size:13px}
-.balance{font-size:38px;font-weight:900;color:var(--gold);margin:4px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.stat{background:var(--panel2);padding:12px;border-radius:15px;text-align:center}
-.stat b{display:block;font-size:20px;margin-top:4px}
-.coin-wrap{display:flex;justify-content:center;padding:20px 0 10px}
-.coin{width:190px;height:190px;border-radius:50%;border:7px solid #ffdc72;background:radial-gradient(circle at 35% 25%,#fff2a8,#f5ad25 48%,#a85b0b);box-shadow:0 0 0 10px #f4b52a20,0 12px 35px #f4ad2544,inset 0 4px 12px #fff8;display:grid;place-items:center;color:#70400a;font-size:74px;font-weight:1000;cursor:pointer;user-select:none;transition:transform .08s;touch-action:manipulation}
-.coin:active{transform:scale(.94)}
-.coin.bump{animation:bump .18s}
-@keyframes bump{50%{transform:scale(1.07)}}
-button{border:0;border-radius:14px;padding:13px 15px;font-weight:800;font-size:14px;color:#08111e;background:linear-gradient(135deg,#82d8ff,#4e9dff);cursor:pointer}
-button:disabled{opacity:.42;cursor:not-allowed}
-.shop-title{font-weight:900;margin:2px 0 12px}
-.upgrade{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel2);padding:13px;border-radius:15px;margin-top:9px}
-.upgrade small{display:block;color:var(--muted);margin-top:3px}
-.upgrade button{min-width:105px}
-.progress{height:8px;background:#27334a;border-radius:20px;overflow:hidden;margin-top:9px}
-.bar{height:100%;background:linear-gradient(90deg,#61d7ff,#6be6a2);width:100%}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
-.tabs button{background:#1b263b;color:var(--text)}
-.tabs button.active{background:#e8bd4e;color:#211500}
-.notice{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5}
-.leader-row{display:flex;align-items:center;gap:10px;background:var(--panel2);padding:12px;border-radius:13px;margin-top:8px}
-.leader-place{width:30px;font-weight:900;color:var(--gold);text-align:center}
-.leader-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.leader-coins{font-weight:900;color:var(--gold);white-space:nowrap}
-.leader-status{color:var(--muted);font-size:13px;text-align:center;padding:18px 4px}
+:root {
+  --bg: #ffffff;
+  --surface: #f2f3f5;
+  --card: #ffffff;
+  --text: #111111;
+  --muted: #888888;
+  --accent: #2481cc;
+  --accent-text: #ffffff;
+  --danger: #d32f2f;
+  --success: #2e7d32;
+  --warning: #f57c00;
+  --border: #e0e0e0;
+  --overlay: rgba(0,0,0,0.5);
+}
+body.dark {
+  --bg: #0f0f0f;
+  --surface: #1c1c1e;
+  --card: #1c1c1e;
+  --text: #f2f2f2;
+  --muted: #8e8e93;
+  --accent: #4fa8e0;
+  --accent-text: #ffffff;
+  --danger: #ff453a;
+  --success: #32d74b;
+  --warning: #ff9f0a;
+  --border: #333333;
+  --overlay: rgba(0,0,0,0.7);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+}
+#topbar {
+  padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.top-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.top-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.top-value { font-weight: 700; font-size: 12px; white-space: nowrap; }
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  padding-bottom: 86px;
+  -webkit-overflow-scrolling: touch;
+}
+#nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+.nav-btn {
+  flex: 1;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn .emoji { font-size: 17px; line-height: 1; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.card h3 { margin: 0 0 6px; font-size: 14px; }
+.btn {
+  display: inline-block;
+  padding: 9px 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  line-height: 1.2;
+}
+.btn:active { opacity: 0.7; }
+.btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.full { display: block; width: 100%; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.bar { height: 7px; background: var(--surface); border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; border-radius: 4px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; gap: 8px; }
+.row > span:first-child { flex-shrink: 0; }
+.muted { color: var(--muted); font-size: 11px; }
+.small { font-size: 11px; }
+.bold { font-weight: 700; }
+#modal {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+#modal.open { display: flex; }
+.modal-content {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-content h2 { margin: 0 0 10px; font-size: 17px; }
+.modal-content p { margin: 0 0 8px; font-size: 13px; line-height: 1.4; }
+.slot {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 4px;
+  text-align: center;
+  font-size: 10px;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+.slot.filled { border-style: solid; }
+.floor { margin-bottom: 10px; }
+.floor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 13px; }
+.slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.sat-bar { height: 4px; background: var(--surface); border-radius: 2px; overflow: hidden; margin-top: 2px; width: 100%; }
+.sat-fill { height: 100%; border-radius: 2px; }
+.empty { text-align: center; color: var(--muted); padding: 14px; font-size: 12px; }
+input[type="range"] { width: 100%; margin: 6px 0; accent-color: var(--accent); }
+input[type="number"], select {
+  width: 100%;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  margin: 4px 0;
+}
+label { font-size: 12px; display: block; margin-top: 6px; }
+.tab-title { font-size: 15px; font-weight: 700; margin: 2px 0 8px; }
+.offer-item, .tenant-item { border-bottom: 1px solid var(--border); padding: 7px 0; }
+.offer-item:last-child, .tenant-item:last-child { border-bottom: none; }
+.hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin: 6px 0; }
+.win-badge { font-size: 10px; }
 </style>
 </head>
 <body>
-<main>
-
-<div class="top">
- <div class="brand">⚡ TTKOREEC GAME</div>
- <div class="pill">● ONLINE</div>
+<div id="app">
+  <header id="topbar"></header>
+  <main id="content"></main>
+  <nav id="nav"></nav>
 </div>
-
-<section class="panel center">
- <div class="muted">ТВОЙ БАЛАНС</div>
- <div class="balance" id="coins">0 🪙</div>
- <div class="muted">Уровень <b id="level">1</b> · <span id="rank">Новичок</span></div>
-
- <div class="coin-wrap">
-  <button class="coin" id="tap" aria-label="Нажать">₮</button>
- </div>
-
- <div class="muted">Нажимай на монету, чтобы зарабатывать</div>
-
- <div class="stats">
-  <div class="stat">
-   <span class="muted">⚡ Энергия</span>
-   <b id="energy">500/500</b>
-   <div class="progress"><div class="bar" id="energybar"></div></div>
-  </div>
-  <div class="stat">
-   <span class="muted">🚀 Доход / сек</span>
-   <b id="income">0</b>
-  </div>
- </div>
-</section>
-
-<div class="tabs">
- <button class="active" id="shopTab">🛒 Магазин</button>
- <button id="tasksTab">🎯 Задания</button>
- <button id="leadersTab">🏆 Лидеры</button>
-</div>
-
-<section class="panel" id="shop">
- <div class="shop-title">Прокачка</div>
-
- <div class="upgrade">
-  <div>👆 Сила клика<small id="tapInfo">+1 за нажатие</small></div>
-  <button id="tapUpgrade">Купить · 50</button>
- </div>
-
- <div class="upgrade">
-  <div>🤖 Автодоход<small id="autoInfo">0 монет в секунду</small></div>
-  <button id="autoUpgrade">Купить · 100</button>
- </div>
-
- <div class="upgrade">
-  <div>🔋 Больше энергии<small id="energyInfo">Максимум 500</small></div>
-  <button id="energyUpgrade">Купить · 150</button>
- </div>
-</section>
-
-<section class="panel" id="tasks" hidden>
- <div class="shop-title">Ежедневные цели</div>
- <div class="upgrade">
-  <div>🪙 Заработай 100 монет<small id="taskProgress">Прогресс: 0 / 100</small></div>
-  <button id="claim" disabled>Награда · 50</button>
- </div>
- <p class="muted">Задание обновляется после получения награды.</p>
-</section>
-
-<section class="panel" id="leaders" hidden>
- <div class="shop-title">🏆 ТОП-100 игроков</div>
- <div class="muted">Рейтинг из общей базы игры</div>
- <div id="leaderList" class="leader-status">Нажми «Обновить», чтобы загрузить рейтинг.</div>
- <button id="refreshLeaders" style="width:100%;margin-top:12px">↻ Обновить рейтинг</button>
-</section>
-
-<div class="notice">
- Демо-версия. Баланс пока сохраняется на этом устройстве.
- Автоматическая синхронизация баланса ещё не подключена.
-</div>
-
-</main>
-
+<div id="modal"></div>
 <script>
-const tg=window.Telegram?.WebApp;
-try{tg?.ready();tg?.expand();}catch(e){}
-
-const SUPABASE_URL='https://gxpflpntgzcryrjapxba.supabase.co';
-const SUPABASE_KEY='sb_publishable_0JazCASwFfIVNeb-bZTFog_QkoK7gkE';
-
-const $=id=>document.getElementById(id);
-
-const defaults={
- coins:0,
- energy:500,
- maxEnergy:500,
- tapPower:1,
- income:0,
- tapCost:50,
- autoCost:100,
- energyCost:150,
- earned:0,
- claimed:false,
- last:Date.now()
+// ============================================================
+// BALANCE CONSTANTS
+// ============================================================
+const BALANCE = {
+  START_MONEY: 500000,
+  START_REP: 50,
+  MAX_FLOORS: 8,
+  BASE_SLOTS: 4,
+  MAX_SLOTS_PER_FLOOR: 6,
+  TARGET_VALUATION: 5000000,
+  TARGET_DAYS: 60,
+  TARGET_REP: 80,
+  BANKRUPT_LIMIT: -200000,
+  BANKRUPT_DAYS: 3,
+  AVG_CHECK: 5000,
+  FLOOR_COST_BASE: 150000,
+  FLOOR_COST_EXP: 1.5,
+  SLOT_COST_BASE: 40000,
+  SLOT_COST_STEP: 15000,
+  LOAN_DAILY_RATE: 0.008,
+  LOAN_LIMIT_RATIO: 0.5,
+  OFFERS_MIN: 5,
+  OFFERS_MAX: 7,
+  EVENT_FIRST_DAY: 3,
+  EVENT_GAP_MIN: 3,
+  EVENT_GAP_MAX: 5,
+  RENT_MULT_MIN: 0.8,
+  RENT_MULT_MAX: 1.3,
+  MARKETING_COST: 30000,
+  MARKETING_DAYS: 5,
+  PARKING_INCOME_PER_LEVEL: 2000,
 };
 
-let s={...defaults};
+const CATEGORIES = {
+  'Мода':        { emoji: '👗', baseRent: 10000, baseTraffic: 50, revenueShare: 0.02,  term: 20 },
+  'Еда':         { emoji: '🍔', baseRent: 8000,  baseTraffic: 60, revenueShare: 0.02,  term: 25 },
+  'Электроника': { emoji: '📱', baseRent: 12000, baseTraffic: 40, revenueShare: 0.015, term: 30 },
+  'Развлечения': { emoji: '🎢', baseRent: 7000,  baseTraffic: 80, revenueShare: 0.03,  term: 20 },
+  'Услуги':      { emoji: '💼', baseRent: 6000,  baseTraffic: 30, revenueShare: 0.01,  term: 15 },
+};
 
-try{
- const old=JSON.parse(localStorage.getItem('ttkoreec-save')||'null');
- if(old)s={...s,...old};
-}catch(e){}
+const UPGRADES = {
+  parking:     { name: 'Парковка',        emoji: '🅿️', maxLevel: 3, baseCost: 100000, desc: '+5% трафика за уровень' },
+  foodcourt:   { name: 'Фудкорт',         emoji: '🍽️', maxLevel: 3, baseCost: 80000,  desc: '+3 к удовлетворённости «Еды» за уровень' },
+  cinema:      { name: 'Кинотеатр',       emoji: '🎬', maxLevel: 3, baseCost: 120000, desc: '+3 к удовлетворённости «Развлечений» за уровень' },
+  security:    { name: 'Охрана',          emoji: '👮', maxLevel: 3, baseCost: 60000,  desc: '+0.5 репутации в день за уровень' },
+  greenenergy: { name: 'Зелёная энергия', emoji: '🌱', maxLevel: 3, baseCost: 90000,  desc: '−10% коммунальных за уровень' },
+};
 
-function save(){
- s.last=Date.now();
- localStorage.setItem('ttkoreec-save',JSON.stringify(s));
+const TENANT_NAMES = {
+  'Мода':        ['Zara Home', 'Fashion Point', 'Стильный мир', 'Trend House', 'Бутик Мода', 'Dress Code', 'Urban Style', 'Модный квартал'],
+  'Еда':         ['Вкусный уголок', 'Пиццерия', 'Бургер Кинг', 'Суши Мастер', 'Кафе Кофе', 'Фастфуд 24', 'Домашняя кухня', 'Гриль-бар'],
+  'Электроника': ['Digital Store', 'TechnoPlus', 'Гаджеты', 'Смарт-Мир', 'TechZone', 'ЭлектроМир', 'Smart Life'],
+  'Развлечения': ['Кинотеатр Star', 'Игровая зона', 'Квест-рум', 'Боулинг', 'Парк аттракционов', 'VR-клуб', 'Лазертаг'],
+  'Услуги':      ['Парикмахерская', 'Химчистка', 'Салон красоты', 'Фотосалон', 'Ремонт обуви', 'Банк', 'Аптека'],
+};
+
+const EVENT_TEMPLATES = [
+  {
+    id: 'festival',
+    title: 'Городской фестиваль',
+    description: 'Мэрия организует городской фестиваль. Вы можете провести параллельное мероприятие в ТЦ и привлечь дополнительный трафик.',
+    options: [
+      { text: 'Провести (50 000 ₽)', effect: { money: -50000, reputation: 5, boost: { type: 'traffic', amount: 0.20, days: 3 } }, result: 'Фестиваль привлёк много посетителей! +5 репутации, +20% трафика на 3 дня.' },
+      { text: 'Отказаться', effect: {}, result: 'Вы решили не участвовать.' },
+    ],
+  },
+  {
+    id: 'fire',
+    title: 'Проверка пожарной безопасности',
+    description: 'Инспекция выявила нарушения. Можно заплатить штраф или оспорить решение.',
+    options: [
+      { text: 'Заплатить штраф (30 000 ₽)', effect: { money: -30000 }, result: 'Штраф оплачен. Проверка пройдена.' },
+      { text: 'Оспорить', effect: { reputation: -5 }, result: 'Решение оспорено. Репутация немного пострадала.' },
+    ],
+  },
+  {
+    id: 'competitor',
+    title: 'Конкурент активизировался',
+    description: 'Второй ТЦ запускает агрессивную рекламную кампанию. Как ответить?',
+    options: [
+      { text: 'Контрреклама (40 000 ₽)', effect: { money: -40000, reputation: 3 }, result: 'Ваша реклама нейтрализовала конкурента. +3 репутации.' },
+      { text: 'Пропустить', effect: {}, result: 'Вы не стали отвечать. Конкурент может усилиться.' },
+    ],
+  },
+  {
+    id: 'utilities',
+    title: 'Скидка на коммунальные',
+    description: 'Горэнерго предлагает скидку при предоплате.',
+    options: [
+      { text: 'Предоплатить (30 000 ₽)', effect: { money: -30000, boost: { type: 'utilities', amount: 0.20, days: 10 } }, result: 'Коммунальные расходы снижены на 20% на 10 дней.' },
+      { text: 'Отказаться', effect: {}, result: 'Вы отказались от предложения.' },
+    ],
+  },
+  {
+    id: 'celebrity',
+    title: 'Визит знаменитости',
+    description: 'Популярный блогер готов посетить ваш ТЦ за гонорар.',
+    options: [
+      { text: 'Пригласить (100 000 ₽)', effect: { money: -100000, reputation: 10, boost: { type: 'traffic', amount: 0.30, days: 2 } }, result: 'Визит привлёк внимание! +10 репутации, +30% трафика на 2 дня.' },
+      { text: 'Отказаться', effect: {}, result: 'Вы решили сэкономить.' },
+    ],
+  },
+  {
+    id: 'discount_request',
+    title: 'Арендатор просит скидку',
+    description: 'Один из арендаторов просит временное снижение ставки.',
+    options: [
+      { text: 'Дать скидку (20 000 ₽)', effect: { money: -20000, reputation: 3 }, result: 'Арендатор доволен. +3 репутации.' },
+      { text: 'Отказать', effect: { reputation: -3 }, result: 'Арендатор расстроен. −3 репутации.' },
+    ],
+  },
+  {
+    id: 'road',
+    title: 'Ремонт дороги',
+    description: 'Городские службы начинают ремонт дороги рядом с ТЦ. Это может снизить трафик.',
+    options: [
+      { text: 'Построить объезд (35 000 ₽)', effect: { money: -35000, reputation: 2 }, result: 'Объезд построен, трафик сохранён. +2 репутации.' },
+      { text: 'Смириться', effect: { boost: { type: 'traffic', amount: -0.15, days: 3 } }, result: 'Трафик снижен на 15% на 3 дня.' },
+    ],
+  },
+];
+
+const VALID_TABS = ['overview', 'mall', 'tenants', 'market', 'finance', 'invest'];
+
+// ============================================================
+// TELEGRAM SDK HELPERS
+// ============================================================
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+function applyTheme() {
+  if (!tg) return;
+  const p = tg.themeParams || {};
+  const root = document.documentElement;
+  const map = {
+    bg_color: '--bg',
+    secondary_bg_color: '--surface',
+    text_color: '--text',
+    hint_color: '--muted',
+    button_color: '--accent',
+    button_text_color: '--accent-text',
+    destructive_text_color: '--danger',
+    section_bg_color: '--card',
+    section_separator_color: '--border',
+  };
+  for (const key in map) {
+    if (p[key]) root.style.setProperty(map[key], p[key]);
+  }
+  // Fallback dark preset only if Telegram didn't supply explicit colors.
+  // Keeps custom user themes intact.
+  if (tg.colorScheme === 'dark' && !p.bg_color) {
+    document.body.classList.add('dark');
+  } else {
+    document.body.classList.remove('dark');
+  }
 }
 
-function fmt(n){
- return Math.floor(n).toLocaleString('ru-RU');
+function haptic(type) {
+  try {
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light');
+  } catch (e) {}
 }
 
-function escapeHtml(value){
- return String(value??'').replace(/[&<>"']/g,ch=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[ch]));
+function hapticNotify(type) {
+  try {
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type || 'success');
+  } catch (e) {}
 }
 
-// ЗАГРУЗКА ТАБЛИЦЫ ЛИДЕРОВ
-async function loadLeaderboard(){
+// ============================================================
+// STORAGE
+// ============================================================
+const STORAGE_KEY = 'mall_empire_v1';
 
- const box=$('leaderList');
-
- box.className='leader-status';
- box.textContent='Загружаем рейтинг…';
-
- $('refreshLeaders').disabled=true;
-
- try{
-
-  const response=await fetch(
-   SUPABASE_URL+'/rest/v1/players?select=telegram_id,username,coins&order=coins.desc&limit=100',
-   {
-    headers:{
-     apikey:SUPABASE_KEY,
-     Authorization:'Bearer '+SUPABASE_KEY
+function saveGame() {
+  let data;
+  try { data = JSON.stringify(state); } catch (e) { return; }
+  try {
+    if (tg && tg.CloudStorage) {
+      tg.CloudStorage.setItem(STORAGE_KEY, data, function (err) {
+        if (err) {
+          try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
+        }
+      });
+    } else {
+      try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
     }
-   }
-  );
+  } catch (e) {
+    try { localStorage.setItem(STORAGE_KEY, data); } catch (e2) {}
+  }
+}
 
-  if(!response.ok){
-   throw new Error('HTTP '+response.status);
+function loadGame() {
+  return new Promise(function (resolve) {
+    function fromLocal() {
+      try {
+        const v = localStorage.getItem(STORAGE_KEY);
+        resolve(v ? JSON.parse(v) : null);
+      } catch (e) { resolve(null); }
+    }
+    try {
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.getItem(STORAGE_KEY, function (err, value) {
+          if (err || !value) {
+            fromLocal();
+          } else {
+            try { resolve(JSON.parse(value)); } catch (e) { resolve(null); }
+          }
+        });
+      } else {
+        fromLocal();
+      }
+    } catch (e) { resolve(null); }
+  });
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let state = null;
+
+function generateTenant(category) {
+  const cat = CATEGORIES[category];
+  const names = TENANT_NAMES[category];
+  const name = names[Math.floor(Math.random() * names.length)];
+  const requirements = {};
+  if (Math.random() < 0.25) requirements.minRep = 40 + Math.floor(Math.random() * 30);
+  return {
+    id: 't' + Math.random().toString(36).slice(2, 9),
+    name: name,
+    category: category,
+    baseRent: Math.round(cat.baseRent * (0.8 + Math.random() * 0.4)),
+    baseTraffic: Math.round(cat.baseTraffic * (0.8 + Math.random() * 0.4)),
+    revenueShare: cat.revenueShare,
+    term: cat.term,
+    requirements: requirements,
+  };
+}
+
+function generateOffers() {
+  const count = BALANCE.OFFERS_MIN + Math.floor(Math.random() * (BALANCE.OFFERS_MAX - BALANCE.OFFERS_MIN + 1));
+  const cats = Object.keys(CATEGORIES);
+  const offers = [];
+  for (let i = 0; i < count; i++) {
+    const cat = cats[Math.floor(Math.random() * cats.length)];
+    const t = generateTenant(cat);
+    t.id = 'o' + Math.random().toString(36).slice(2, 9);
+    offers.push(t);
+  }
+  return offers;
+}
+
+function createInitialState() {
+  const floors = [{
+    slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
+  }];
+  const initialTenant = generateTenant('Еда');
+  initialTenant.daysLeft = initialTenant.term;
+  initialTenant.satisfaction = 70;
+  initialTenant.rentMultiplier = 1.0;
+  floors[0].slots[0].tenant = initialTenant;
+
+  const s = {
+    day: 1,
+    money: BALANCE.START_MONEY,
+    reputation: BALANCE.START_REP,
+    floors: floors,
+    offers: [],
+    demand: { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 },
+    competitor: { reputation: 50, adDays: 0 },
+    loan: { amount: 0 },
+    upgrades: { parking: 0, foodcourt: 0, cinema: 0, security: 0, greenenergy: 0 },
+    marketingDays: 0,
+    boosts: [],
+    event: null,
+    nextEventDay: BALANCE.EVENT_FIRST_DAY,
+    bankruptDays: 0,
+    won: false,
+    winShown: false,
+    winReason: null,
+    lastReport: null,
+    activeTab: 'overview',
+  };
+  s.offers = generateOffers();
+  return s;
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtMoney(n) {
+  const v = Math.round(n);
+  const sign = v < 0 ? '−' : '';
+  const abs = Math.abs(v);
+  const s = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return sign + s + ' ₽';
+}
+
+function countTenants() {
+  let c = 0;
+  for (const floor of state.floors) {
+    for (const slot of floor.slots) {
+      if (slot.tenant) c++;
+    }
+  }
+  return c;
+}
+
+function hasCategory(cat) {
+  for (const floor of state.floors) {
+    for (const slot of floor.slots) {
+      if (slot.tenant && slot.tenant.category === cat) return true;
+    }
+  }
+  return false;
+}
+
+function getFreeSlots() {
+  const res = [];
+  state.floors.forEach(function (floor, fi) {
+    floor.slots.forEach(function (slot, si) {
+      if (!slot.tenant) res.push({ floor: fi, slot: si });
+    });
+  });
+  return res;
+}
+
+function getAssetsValue() {
+  let val = 0;
+  for (let i = 0; i < state.floors.length; i++) {
+    val += BALANCE.FLOOR_COST_BASE * Math.pow(i + 1, BALANCE.FLOOR_COST_EXP);
+  }
+  for (const floor of state.floors) {
+    const extra = floor.slots.length - BALANCE.BASE_SLOTS;
+    if (extra > 0) val += extra * 40000;
+  }
+  val += state.reputation * 2500;
+  for (const floor of state.floors) {
+    for (const slot of floor.slots) {
+      if (slot.tenant) val += slot.tenant.baseRent * 3;
+    }
+  }
+  return val;
+}
+
+function getValuation() {
+  return Math.round(state.money + getAssetsValue());
+}
+
+// Loan limit is computed from *net worth* (gross assets minus current debt)
+// to prevent the "borrow → valuation grows → borrow more" runaway loop.
+function getAvailableLoan() {
+  const netWorth = getValuation() - state.loan.amount;
+  const maxTotalDebt = Math.round(netWorth * BALANCE.LOAN_LIMIT_RATIO);
+  return Math.max(0, maxTotalDebt - state.loan.amount);
+}
+
+function satColor(s) {
+  if (s >= 70) return 'var(--success)';
+  if (s >= 40) return 'var(--warning)';
+  return 'var(--danger)';
+}
+
+function isBankrupt() {
+  return state.bankruptDays >= BALANCE.BANKRUPT_DAYS && state.money < BALANCE.BANKRUPT_LIMIT;
+}
+
+function isModalOpen() {
+  const m = document.getElementById('modal');
+  return m && m.classList.contains('open');
+}
+
+// ============================================================
+// DAILY SIMULATION
+// ============================================================
+function simulateDay() {
+  const report = {
+    day: state.day,
+    rentIncome: 0,
+    shareIncome: 0,
+    parkingIncome: 0,
+    totalIncome: 0,
+    utilities: 0,
+    staff: 0,
+    maintenance: 0,
+    interest: 0,
+    totalExpenses: 0,
+    netProfit: 0,
+    moneyBefore: state.money,
+    moneyAfter: 0,
+    events: [],
+    leftTenants: [],
+  };
+
+  const hasFood = hasCategory('Еда');
+  const hasEnt = hasCategory('Развлечения');
+  const hasFashion = hasCategory('Мода');
+  const hasElec = hasCategory('Электроника');
+
+  let trafficMult = 1.0;
+  trafficMult += (state.reputation - 50) * 0.005;
+  trafficMult += state.upgrades.parking * 0.05;
+  trafficMult += (state.floors.length - 1) * 0.03;
+  if (state.marketingDays > 0) trafficMult += 0.20;
+  if (state.competitor.adDays > 0) trafficMult -= 0.10;
+  if (hasFood && hasEnt) trafficMult += 0.15;
+  for (const boost of state.boosts) {
+    if (boost.type === 'traffic') trafficMult += boost.amount;
+  }
+  trafficMult = Math.max(0.5, Math.min(2.5, trafficMult));
+
+  let checkMult = 1.0;
+  if (hasFashion && hasElec) checkMult += 0.10;
+
+  for (const floor of state.floors) {
+    for (const slot of floor.slots) {
+      const t = slot.tenant;
+      if (!t) continue;
+      const demand = state.demand[t.category] || 1.0;
+      const satFactor = (t.satisfaction + 50) / 100;
+
+      let satDelta = 0;
+      satDelta -= (t.rentMultiplier - 1.0) * 40;
+      satDelta += (trafficMult - 1.0) * 15;
+      satDelta += (state.reputation - 50) * 0.15;
+      satDelta -= 2;
+      if (state.marketingDays > 0) satDelta += 5;
+      if (t.category === 'Еда' && state.upgrades.foodcourt > 0) satDelta += state.upgrades.foodcourt * 3;
+      if (t.category === 'Развлечения' && state.upgrades.cinema > 0) satDelta += state.upgrades.cinema * 3;
+      satDelta += (demand - 1.0) * 10;
+
+      t.satisfaction = Math.max(0, Math.min(100, t.satisfaction + satDelta));
+
+      const rentIncome = t.baseRent * t.rentMultiplier * (0.7 + 0.3 * demand);
+      report.rentIncome += rentIncome;
+
+      const tenantTraffic = t.baseTraffic * demand * satFactor * trafficMult;
+      const shareIncome = tenantTraffic * BALANCE.AVG_CHECK * t.revenueShare * checkMult;
+      report.shareIncome += shareIncome;
+
+      t.daysLeft -= 1;
+
+      if (t.daysLeft <= 0) {
+        report.leftTenants.push({ name: t.name, reason: 'Договор истёк' });
+        slot.tenant = null;
+      } else if (t.satisfaction < 20 && Math.random() < 0.2) {
+        report.leftTenants.push({ name: t.name, reason: 'Низкая удовлетворённость' });
+        slot.tenant = null;
+      }
+    }
   }
 
-  const players=await response.json();
+  report.parkingIncome = state.upgrades.parking * BALANCE.PARKING_INCOME_PER_LEVEL;
+  report.totalIncome = report.rentIncome + report.shareIncome + report.parkingIncome;
 
-  if(!Array.isArray(players)||players.length===0){
-   box.textContent='Пока игроков нет. Рейтинг появится, когда первые игроки будут добавлены в базу.';
-   return;
+  const floorsCount = state.floors.length;
+  const tenantsCount = countTenants();
+
+  let utilitiesMult = 1.0;
+  for (const boost of state.boosts) {
+    if (boost.type === 'utilities') utilitiesMult *= (1 - boost.amount);
+  }
+  utilitiesMult *= (1 - state.upgrades.greenenergy * 0.10);
+  report.utilities = (2500 + 800 * floorsCount) * utilitiesMult;
+
+  report.staff = 5000 + 2000 * floorsCount;
+  report.maintenance = 1000 + 300 * tenantsCount;
+  report.interest = state.loan.amount * BALANCE.LOAN_DAILY_RATE;
+  report.totalExpenses = report.utilities + report.staff + report.maintenance + report.interest;
+  report.netProfit = report.totalIncome - report.totalExpenses;
+
+  state.money += report.netProfit;
+
+  let repDelta = 0;
+  for (const floor of state.floors) {
+    for (const slot of floor.slots) {
+      if (slot.tenant) {
+        if (slot.tenant.satisfaction > 70) repDelta += 0.3;
+        else if (slot.tenant.satisfaction < 30) repDelta -= 0.3;
+      }
+    }
+  }
+  repDelta += state.upgrades.security * 0.5;
+  repDelta -= 0.2;
+  state.reputation = Math.max(0, Math.min(100, state.reputation + repDelta));
+
+  for (const cat in state.demand) {
+    const change = (Math.random() - 0.5) * 0.2;
+    state.demand[cat] = Math.max(0.6, Math.min(1.5, state.demand[cat] + change));
   }
 
-  box.className='';
+  if (state.competitor.adDays > 0) state.competitor.adDays -= 1;
+  if (Math.random() < 0.15) {
+    state.competitor.adDays = 3;
+    report.events.push('Конкурент запустил рекламную кампанию (−10% трафика).');
+  }
+  state.competitor.reputation = Math.min(100, state.competitor.reputation + 0.5);
 
-  box.innerHTML=players.map((player,index)=>
-   '<div class="leader-row">'+
-   '<div class="leader-place">'+(index+1)+'</div>'+
-   '<div class="leader-name">'+escapeHtml(player.username||'Игрок')+'</div>'+
-   '<div class="leader-coins">'+fmt(Number(player.coins)||0)+' 🪙</div>'+
-   '</div>'
-  ).join('');
+  if (state.marketingDays > 0) state.marketingDays -= 1;
+  state.boosts = state.boosts.filter(function (b) {
+    b.daysLeft -= 1;
+    return b.daysLeft > 0;
+  });
 
- }catch(error){
+  state.event = null;
+  if (state.day >= state.nextEventDay) {
+    const tpl = EVENT_TEMPLATES[Math.floor(Math.random() * EVENT_TEMPLATES.length)];
+    state.event = JSON.parse(JSON.stringify(tpl));
+    state.nextEventDay = state.day + BALANCE.EVENT_GAP_MIN + Math.floor(Math.random() * (BALANCE.EVENT_GAP_MAX - BALANCE.EVENT_GAP_MIN + 1));
+  }
 
-  box.textContent='Ошибка Supabase: '+error.message;
+  state.offers = generateOffers();
 
- }finally{
+  state.day += 1;
 
-  $('refreshLeaders').disabled=false;
+  if (state.money < BALANCE.BANKRUPT_LIMIT) {
+    state.bankruptDays += 1;
+  } else {
+    state.bankruptDays = 0;
+  }
 
- }
+  const valuation = getValuation();
+  if (!state.won) {
+    if (valuation >= BALANCE.TARGET_VALUATION) {
+      state.won = true;
+      state.winReason = 'valuation';
+    } else if (state.day - 1 >= BALANCE.TARGET_DAYS && state.reputation >= BALANCE.TARGET_REP) {
+      state.won = true;
+      state.winReason = 'days';
+    }
+    if (state.won) state.winShown = false;
+  }
+
+  report.moneyAfter = state.money;
+  report.valuation = valuation;
+  state.lastReport = report;
+  saveGame();
+  return report;
 }
 
-// ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
-function render(){
+// ============================================================
+// MODAL SYSTEM
+// ============================================================
+let modalCloseCallback = null;
 
- $('coins').textContent=fmt(s.coins)+' 🪙';
- $('energy').textContent=fmt(s.energy)+'/'+fmt(s.maxEnergy);
-
- $('energybar').style.width=(s.energy/s.maxEnergy*100)+'%';
- $('income').textContent=fmt(s.income);
-
- $('level').textContent=1+Math.floor(s.coins/1000);
-
- $('rank').textContent=
-  s.coins>=10000?'Легенда':
-  s.coins>=3000?'Мастер':
-  s.coins>=1000?'Игрок':'Новичок';
-
- $('tapInfo').textContent='+'+s.tapPower+' за нажатие';
- $('autoInfo').textContent=s.income+' монет в секунду';
- $('energyInfo').textContent='Максимум '+s.maxEnergy;
-
- $('tapUpgrade').textContent='Купить · '+fmt(s.tapCost);
- $('autoUpgrade').textContent='Купить · '+fmt(s.autoCost);
- $('energyUpgrade').textContent='Купить · '+fmt(s.energyCost);
-
- $('tapUpgrade').disabled=s.coins<s.tapCost;
- $('autoUpgrade').disabled=s.coins<s.autoCost;
- $('energyUpgrade').disabled=s.coins<s.energyCost;
-
- $('taskProgress').textContent='Прогресс: '+fmt(Math.min(s.earned,100))+' / 100';
- $('claim').disabled=s.earned<100||s.claimed;
+function openModal(html, onClose) {
+  modalCloseCallback = onClose || null;
+  const m = document.getElementById('modal');
+  m.innerHTML = '<div class="modal-content">' + html + '</div>';
+  m.classList.add('open');
+  updateMainButton();
 }
 
-// ДОБАВЛЕНИЕ МОНЕТ
-function add(n){
- s.coins+=n;
- s.earned+=n;
- save();
- render();
+function closeModal() {
+  const m = document.getElementById('modal');
+  m.classList.remove('open');
+  const cb = modalCloseCallback;
+  modalCloseCallback = null;
+  if (cb) cb();
+  render();
+  updateMainButton();
 }
 
-// КЛИК ПО МОНЕТЕ
-$('tap').addEventListener('click',()=>{
+// ============================================================
+// RENDERING
+// ============================================================
+function render() {
+  renderTopbar();
+  renderContent();
+  renderNav();
+  updateMainButton();
+}
 
- if(s.energy<1){
-  tg?.HapticFeedback?.notificationOccurred('warning');
-  return;
- }
+function renderTopbar() {
+  const val = getValuation();
+  const winBadge = state.won ? ' <span class="win-badge">🏆</span>' : '';
+  document.getElementById('topbar').innerHTML =
+    '<div class="top-item"><span class="top-label">День' + winBadge + '</span><span class="top-value">' + state.day + '</span></div>' +
+    '<div class="top-item"><span class="top-label">Деньги</span><span class="top-value">' + fmtMoney(state.money) + '</span></div>' +
+    '<div class="top-item"><span class="top-label">Репутация</span><span class="top-value">' + Math.round(state.reputation) + '</span></div>' +
+    '<div class="top-item"><span class="top-label">Оценка</span><span class="top-value">' + fmtMoney(val) + '</span></div>';
+}
 
- s.energy=Math.max(0,s.energy-1);
- add(s.tapPower);
+function renderNav() {
+  const tabs = [
+    { id: 'overview', emoji: '🏠', label: 'Обзор' },
+    { id: 'mall',     emoji: '🏢', label: 'ТЦ' },
+    { id: 'tenants',  emoji: '🤝', label: 'Аренда' },
+    { id: 'market',   emoji: '📊', label: 'Рынок' },
+    { id: 'finance',  emoji: '💰', label: 'Финансы' },
+    { id: 'invest',   emoji: '📈', label: 'Инвест' },
+  ];
+  document.getElementById('nav').innerHTML = tabs.map(function (t) {
+    return '<button class="nav-btn' + (state.activeTab === t.id ? ' active' : '') + '" onclick="switchTab(\'' + t.id + '\')">' +
+      '<span class="emoji">' + t.emoji + '</span><span>' + t.label + '</span></button>';
+  }).join('');
+}
 
- $('tap').classList.remove('bump');
- void $('tap').offsetWidth;
- $('tap').classList.add('bump');
+function renderContent() {
+  const el = document.getElementById('content');
+  let html = '';
+  switch (state.activeTab) {
+    case 'overview': html = renderOverview(); break;
+    case 'mall':     html = renderMall(); break;
+    case 'tenants':  html = renderTenants(); break;
+    case 'market':   html = renderMarket(); break;
+    case 'finance':  html = renderFinance(); break;
+    case 'invest':   html = renderInvest(); break;
+    default:         html = renderOverview();
+  }
+  el.innerHTML = html;
+  el.scrollTop = 0;
+}
 
- tg?.HapticFeedback?.impactOccurred('light');
+function renderOverview() {
+  const val = getValuation();
+  const goalPct = Math.min(100, (val / BALANCE.TARGET_VALUATION) * 100);
+  const tenants = countTenants();
+  const free = getFreeSlots().length;
 
-});
+  let html = '';
 
-// УЛУЧШЕНИЯ
-$('tapUpgrade').onclick=()=>{
+  html += '<div class="card"><h3>🎯 Цель</h3>' +
+    '<div class="row"><span>Оценка бизнеса</span><span class="bold">' + fmtMoney(val) + '</span></div>' +
+    '<div class="row"><span>Цель</span><span class="bold">' + fmtMoney(BALANCE.TARGET_VALUATION) + '</span></div>' +
+    '<div class="bar"><div class="bar-fill" style="width:' + goalPct + '%"></div></div>' +
+    '<div class="muted">Или продержаться ' + BALANCE.TARGET_DAYS + ' дней с репутацией ' + BALANCE.TARGET_REP + '+</div></div>';
 
- if(s.coins<s.tapCost)return;
+  html += '<div class="card"><h3>📊 Сводка</h3>' +
+    '<div class="row"><span>Арендаторов</span><span>' + tenants + '</span></div>' +
+    '<div class="row"><span>Свободных слотов</span><span>' + free + '</span></div>' +
+    '<div class="row"><span>Этажей</span><span>' + state.floors.length + ' / ' + BALANCE.MAX_FLOORS + '</span></div>' +
+    '<div class="row"><span>Кредит</span><span>' + fmtMoney(state.loan.amount) + '</span></div></div>';
 
- s.coins-=s.tapCost;
- s.tapPower++;
- s.tapCost=Math.ceil(s.tapCost*1.65);
+  if (state.lastReport) {
+    const r = state.lastReport;
+    const sign = r.netProfit >= 0 ? '+' : '';
+    const color = r.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+    html += '<div class="card"><h3>📋 Прошлый день</h3>' +
+      '<div class="row"><span>Доход</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
+      '<div class="row"><span>Расход</span><span>−' + fmtMoney(r.totalExpenses) + '</span></div>' +
+      '<div class="row bold"><span>Прибыль</span><span style="color:' + color + '">' + sign + fmtMoney(r.netProfit) + '</span></div></div>';
+  }
 
- save();
- render();
-};
+  html += '<div class="hint">💡 Совет: подписывайте арендаторов, стройте этажи и следите за рынком. Нажмите «Завершить день», чтобы симулировать день.</div>';
 
-$('autoUpgrade').onclick=()=>{
+  if (isBankrupt()) {
+    html += '<button class="btn danger full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="showGameOverModal()">💀 Банкротство</button>';
+  } else if (state.event) {
+    html += '<button class="btn full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="showEventModal()">🎲 Решить событие</button>';
+  } else {
+    html += '<button class="btn full" style="padding:14px; font-size:15px; margin-top:8px;" onclick="endDay()">🌙 Завершить день</button>';
+  }
 
- if(s.coins<s.autoCost)return;
+  return html;
+}
 
- s.coins-=s.autoCost;
- s.income+=1;
- s.autoCost=Math.ceil(s.autoCost*1.8);
+function renderMall() {
+  let html = '';
 
- save();
- render();
-};
+  if (state.floors.length < BALANCE.MAX_FLOORS) {
+    const nextNum = state.floors.length + 1;
+    const cost = Math.round(BALANCE.FLOOR_COST_BASE * Math.pow(nextNum, BALANCE.FLOOR_COST_EXP));
+    html += '<button class="btn full" style="margin-bottom:8px;" onclick="buildFloor()">🏗️ Построить этаж ' + nextNum + ' — ' + fmtMoney(cost) + '</button>';
+  } else {
+    html += '<div class="card"><div class="muted" style="text-align:center;">Достигнут максимум этажей</div></div>';
+  }
 
-$('energyUpgrade').onclick=()=>{
+  state.floors.forEach(function (floor, fi) {
+    html += '<div class="floor"><div class="floor-header"><span class="bold">Этаж ' + (fi + 1) + '</span>';
+    if (floor.slots.length < BALANCE.MAX_SLOTS_PER_FLOOR) {
+      const cost = BALANCE.SLOT_COST_BASE + floor.slots.length * BALANCE.SLOT_COST_STEP;
+      html += '<button class="btn secondary" style="padding:4px 8px; font-size:11px;" onclick="expandFloor(' + fi + ')">+ Слот (' + fmtMoney(cost) + ')</button>';
+    }
+    html += '</div><div class="slot-grid">';
 
- if(s.coins<s.energyCost)return;
+    floor.slots.forEach(function (slot, si) {
+      if (slot.tenant) {
+        const t = slot.tenant;
+        const cat = CATEGORIES[t.category];
+        const emoji = cat ? cat.emoji : '🏪';
+        html += '<div class="slot filled" onclick="openTenantInfo(' + fi + ',' + si + ')">' +
+          '<div style="font-size:18px; line-height:1;">' + emoji + '</div>' +
+          '<div class="small" style="font-weight:600; margin-top:2px;">' + t.name + '</div>' +
+          '<div class="muted" style="font-size:9px;">' + t.category + '</div>' +
+          '<div class="sat-bar"><div class="sat-fill" style="width:' + t.satisfaction + '%; background:' + satColor(t.satisfaction) + '"></div></div>' +
+          '</div>';
+      } else {
+        html += '<div class="slot"><div style="font-size:18px; line-height:1;">➕</div><div class="muted">Свободно</div></div>';
+      }
+    });
 
- s.coins-=s.energyCost;
- s.maxEnergy+=100;
- s.energy=Math.min(s.maxEnergy,s.energy+100);
- s.energyCost=Math.ceil(s.energyCost*1.7);
+    html += '</div></div>';
+  });
 
- save();
- render();
-};
+  return html;
+}
 
-// НАГРАДА ЗА ЗАДАНИЕ
-$('claim').onclick=()=>{
+function renderTenants() {
+  let html = '';
+  const active = [];
+  state.floors.forEach(function (floor, fi) {
+    floor.slots.forEach(function (slot, si) {
+      if (slot.tenant) active.push({ floor: fi, slot: si, tenant: slot.tenant });
+    });
+  });
 
- if(s.earned<100||s.claimed)return;
+  html += '<div class="card"><h3>🤝 Активные арендаторы (' + active.length + ')</h3>';
+  if (active.length === 0) {
+    html += '<div class="empty">Нет активных арендаторов</div>';
+  } else {
+    active.forEach(function (item) {
+      const t = item.tenant;
+      const cat = CATEGORIES[t.category];
+      const emoji = cat ? cat.emoji : '🏪';
+      html += '<div class="tenant-item">' +
+        '<div class="row"><span><b>' + emoji + ' ' + t.name + '</b></span><span class="muted">' + t.category + '</span></div>' +
+        '<div class="row small"><span>Аренда: ' + fmtMoney(t.baseRent * t.rentMultiplier) + '/день</span><span>Дней: ' + t.daysLeft + '</span></div>' +
+        '<div class="small">Удовлетворённость: ' + Math.round(t.satisfaction) + '%</div>' +
+        '<div class="sat-bar"><div class="sat-fill" style="width:' + t.satisfaction + '%; background:' + satColor(t.satisfaction) + '"></div></div>' +
+        '<button class="btn secondary" style="padding:4px 8px; font-size:11px; margin-top:4px;" onclick="terminateContract(' + item.floor + ',' + item.slot + ')">Расторгнуть</button>' +
+        '</div>';
+    });
+  }
+  html += '</div>';
 
- s.coins+=50;
- s.claimed=true;
+  html += '<div class="card"><h3>📨 Предложения рынка (' + state.offers.length + ')</h3>';
+  if (state.offers.length === 0) {
+    html += '<div class="empty">Предложения появятся завтра</div>';
+  } else {
+    state.offers.forEach(function (offer) {
+      const cat = CATEGORIES[offer.category];
+      const emoji = cat ? cat.emoji : '🏪';
+      const req = offer.requirements && offer.requirements.minRep;
+      const reqOk = !req || state.reputation >= req;
+      html += '<div class="offer-item">' +
+        '<div class="row"><span><b>' + emoji + ' ' + offer.name + '</b></span><span class="muted">' + offer.category + '</span></div>' +
+        '<div class="row small"><span>Трафик: ' + offer.baseTraffic + '</span><span>Аренда: ' + fmtMoney(offer.baseRent) + '/день</span></div>' +
+        '<div class="row small"><span>Срок: ' + offer.term + ' дн.</span><span>Доля: ' + (offer.revenueShare * 100).toFixed(1) + '%</span></div>' +
+        (req ? '<div class="small" style="color:' + (reqOk ? 'var(--success)' : 'var(--danger)') + ';">Требование: репутация ' + req + '+</div>' : '') +
+        '<button class="btn" style="padding:5px 10px; font-size:12px; margin-top:4px;" onclick="openOfferModal(\'' + offer.id + '\')"' + (reqOk ? '' : ' disabled') + '>Подписать</button>' +
+        '</div>';
+    });
+  }
+  html += '</div>';
 
- save();
- render();
-};
+  return html;
+}
 
-// ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
-$('tasksTab').onclick=()=>{
+function renderMarket() {
+  let html = '';
 
- $('shop').hidden=true;
- $('tasks').hidden=false;
- $('leaders').hidden=true;
+  html += '<div class="card"><h3>📈 Спрос по категориям</h3>';
+  for (const cat in state.demand) {
+    const c = CATEGORIES[cat];
+    if (!c) continue; // guard against unknown category from corrupted save
+    const val = state.demand[cat];
+    const pct = Math.round(((val - 0.6) / 0.9) * 100);
+    const color = val >= 1.2 ? 'var(--success)' : val >= 0.9 ? 'var(--accent)' : 'var(--danger)';
+    html += '<div class="row"><span>' + c.emoji + ' ' + cat + '</span><span class="bold">' + val.toFixed(2) + 'x</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%; background:' + color + '"></div></div>';
+  }
+  html += '</div>';
 
- $('tasksTab').classList.add('active');
- $('shopTab').classList.remove('active');
- $('leadersTab').classList.remove('active');
+  const comp = state.competitor;
+  html += '<div class="card"><h3>🏢 Конкурент — «МегаМолл»</h3>' +
+    '<div class="row"><span>Репутация</span><span>' + Math.round(comp.reputation) + '</span></div>' +
+    '<div class="row"><span>Активная реклама</span><span>' + (comp.adDays > 0 ? 'Да (' + comp.adDays + ' дн.)' : 'Нет') + '</span></div>' +
+    '<div class="hint">Конкурент может запускать рекламу, снижая ваш трафик на 10%.</div></div>';
 
-};
+  html += '<div class="card"><h3>📰 События</h3>' +
+    '<div class="small">Следующее событие: день ' + state.nextEventDay + '</div>' +
+    '<div class="hint">Раз в ' + BALANCE.EVENT_GAP_MIN + '–' + BALANCE.EVENT_GAP_MAX + ' дней происходит событие с выбором.</div></div>';
 
-$('shopTab').onclick=()=>{
+  return html;
+}
 
- $('shop').hidden=false;
- $('tasks').hidden=true;
- $('leaders').hidden=true;
+function renderFinance() {
+  let html = '';
 
- $('shopTab').classList.add('active');
- $('tasksTab').classList.remove('active');
- $('leadersTab').classList.remove('active');
+  if (state.lastReport) {
+    const r = state.lastReport;
+    const color = r.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+    html += '<div class="card"><h3>📋 Отчёт за день ' + r.day + '</h3>' +
+      '<div class="row"><span>Аренда</span><span>' + fmtMoney(r.rentIncome) + '</span></div>' +
+      '<div class="row"><span>Доля с выручки</span><span>' + fmtMoney(r.shareIncome) + '</span></div>' +
+      '<div class="row"><span>Парковка</span><span>' + fmtMoney(r.parkingIncome) + '</span></div>' +
+      '<div class="row bold"><span>Доход</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
+      '<div class="row"><span>Коммунальные</span><span>−' + fmtMoney(r.utilities) + '</span></div>' +
+      '<div class="row"><span>Персонал</span><span>−' + fmtMoney(r.staff) + '</span></div>' +
+      '<div class="row"><span>Обслуживание</span><span>−' + fmtMoney(r.maintenance) + '</span></div>' +
+      '<div class="row"><span>Проценты</span><span>−' + fmtMoney(r.interest) + '</span></div>' +
+      '<div class="row bold"><span>Расходы</span><span>−' + fmtMoney(r.totalExpenses) + '</span></div>' +
+      '<div class="row bold"><span>Прибыль</span><span style="color:' + color + '">' + (r.netProfit >= 0 ? '+' : '') + fmtMoney(r.netProfit) + '</span></div></div>';
+  } else {
+    html += '<div class="card"><div class="empty">Отчёт появится после первого дня</div></div>';
+  }
 
-};
+  const available = getAvailableLoan();
+  html += '<div class="card"><h3>🏦 Кредит</h3>' +
+    '<div class="row"><span>Текущий долг</span><span class="bold">' + fmtMoney(state.loan.amount) + '</span></div>' +
+    '<div class="row"><span>Доступно ещё</span><span>' + fmtMoney(available) + '</span></div>' +
+    '<div class="row"><span>Ставка</span><span>' + (BALANCE.LOAN_DAILY_RATE * 100).toFixed(1) + '%/день</span></div>' +
+    '<div class="row"><span>Проценты/день</span><span>' + fmtMoney(state.loan.amount * BALANCE.LOAN_DAILY_RATE) + '</span></div>' +
+    '<button class="btn full" style="margin-top:6px;" onclick="takeLoan()">Взять кредит</button>' +
+    (state.loan.amount > 0 ? '<button class="btn secondary full" style="margin-top:5px;" onclick="repayLoan()">Погасить</button>' : '') +
+    '</div>';
 
-$('leadersTab').onclick=()=>{
+  html += '<button class="btn danger full" style="margin-top:10px;" onclick="confirmReset()">🗑️ Сбросить игру</button>';
 
- $('shop').hidden=true;
- $('tasks').hidden=true;
- $('leaders').hidden=false;
+  return html;
+}
 
- $('leadersTab').classList.add('active');
- $('shopTab').classList.remove('active');
- $('tasksTab').classList.remove('active');
+function renderInvest() {
+  let html = '';
 
- loadLeaderboard();
+  html += '<div class="card"><h3>📈 Улучшения</h3>';
+  for (const key in UPGRADES) {
+    const upg = UPGRADES[key];
+    const current = state.upgrades[key] || 0;
+    const cost = upg.baseCost * (current + 1);
+    const canBuy = current < upg.maxLevel;
+    html += '<div class="offer-item">' +
+      '<div class="row"><span><b>' + upg.emoji + ' ' + upg.name + '</b></span><span class="muted">Ур. ' + current + '/' + upg.maxLevel + '</span></div>' +
+      '<div class="small muted">' + upg.desc + '</div>' +
+      (canBuy
+        ? '<button class="btn" style="padding:5px 10px; font-size:12px; margin-top:4px;" onclick="buyUpgrade(\'' + key + '\')">Купить — ' + fmtMoney(cost) + '</button>'
+        : '<span class="muted small">Максимальный уровень</span>') +
+      '</div>';
+  }
+  html += '</div>';
 
-};
+  html += '<div class="card"><h3>📢 Маркетинг</h3>' +
+    '<div class="small muted" style="margin-bottom:6px;">Рекламная кампания: +20% трафика и +5 к удовлетворённости на ' + BALANCE.MARKETING_DAYS + ' дней.</div>' +
+    (state.marketingDays > 0
+      ? '<div class="muted">Активна ещё ' + state.marketingDays + ' дн.</div>'
+      : '<button class="btn full" onclick="runMarketing()">Запустить — ' + fmtMoney(BALANCE.MARKETING_COST) + '</button>') +
+    '</div>';
 
-$('refreshLeaders').onclick=loadLeaderboard;
+  return html;
+}
 
-// АВТОДОХОД И ВОССТАНОВЛЕНИЕ ЭНЕРГИИ
-setInterval(()=>{
+// ============================================================
+// MAIN BUTTON
+// ============================================================
+function updateMainButton() {
+  if (!tg || !tg.MainButton) return;
+  const shouldShow = state.activeTab === 'overview' && !isModalOpen() && !state.event && !isBankrupt();
+  if (shouldShow) {
+    tg.MainButton.setText('Завершить день');
+    tg.MainButton.show();
+  } else {
+    tg.MainButton.hide();
+  }
+}
 
- s.coins+=s.income;
- s.earned+=s.income;
+// ============================================================
+// ACTIONS
+// ============================================================
+function switchTab(id) {
+  if (VALID_TABS.indexOf(id) === -1) id = 'overview';
+  state.activeTab = id;
+  haptic('light');
+  render();
+}
 
- s.energy=Math.min(s.maxEnergy,s.energy+2);
+function endDay() {
+  if (state.event) { showEventModal(); return; }
+  if (isBankrupt()) { showGameOverModal(); return; }
+  // Reset bankrupt counter if player recovered (e.g. took a loan between days).
+  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
+  haptic('medium');
+  const report = simulateDay();
+  showReport(report);
+}
 
- save();
- render();
+function showReport(report) {
+  const sign = report.netProfit >= 0 ? '+' : '';
+  const color = report.netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+  let html = '<h2>📋 Отчёт за день ' + report.day + '</h2>';
 
-},1000);
+  html += '<div class="card">' +
+    '<div class="row"><span>Аренда</span><span>' + fmtMoney(report.rentIncome) + '</span></div>' +
+    '<div class="row"><span>Доля с выручки</span><span>' + fmtMoney(report.shareIncome) + '</span></div>' +
+    '<div class="row"><span>Парковка</span><span>' + fmtMoney(report.parkingIncome) + '</span></div>' +
+    '<div class="row bold"><span>Доход</span><span>' + fmtMoney(report.totalIncome) + '</span></div></div>';
 
-render();
+  html += '<div class="card">' +
+    '<div class="row"><span>Коммунальные</span><span>−' + fmtMoney(report.utilities) + '</span></div>' +
+    '<div class="row"><span>Персонал</span><span>−' + fmtMoney(report.staff) + '</span></div>' +
+    '<div class="row"><span>Обслуживание</span><span>−' + fmtMoney(report.maintenance) + '</span></div>' +
+    '<div class="row"><span>Проценты</span><span>−' + fmtMoney(report.interest) + '</span></div>' +
+    '<div class="row bold"><span>Расходы</span><span>−' + fmtMoney(report.totalExpenses) + '</span></div></div>';
 
+  html += '<div class="card">' +
+    '<div class="row bold"><span>Чистая прибыль</span><span style="color:' + color + '">' + sign + fmtMoney(report.netProfit) + '</span></div>' +
+    '<div class="row"><span>Деньги</span><span>' + fmtMoney(report.moneyAfter) + '</span></div></div>';
+
+  if (report.leftTenants.length > 0) {
+    html += '<div class="card"><h3>Ушли арендаторы</h3>';
+    report.leftTenants.forEach(function (t) {
+      html += '<div class="row"><span>' + t.name + '</span><span class="muted">' + t.reason + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  if (report.events.length > 0) {
+    html += '<div class="card"><h3>События</h3>';
+    report.events.forEach(function (e) {
+      html += '<div class="small">• ' + e + '</div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<button class="btn full" onclick="continueAfterReport()">Продолжить</button>';
+  openModal(html);
+}
+
+function continueAfterReport() {
+  closeModal();
+  if (isBankrupt()) {
+    showGameOverModal();
+  } else if (state.event) {
+    showEventModal();
+  } else if (state.won && !state.winShown) {
+    showWinModal();
+  }
+}
+
+function showEventModal() {
+  if (!state.event || !Array.isArray(state.event.options) || state.event.options.length === 0) {
+    state.event = null;
+    saveGame();
+    render();
+    return;
+  }
+  const ev = state.event;
+  let html = '<h2>🎲 ' + ev.title + '</h2>';
+  html += '<p>' + ev.description + '</p>';
+  ev.options.forEach(function (opt, i) {
+    html += '<button class="btn full" style="margin-bottom:6px; text-align:left;" onclick="chooseEventOption(' + i + ')">' + opt.text + '</button>';
+  });
+  openModal(html);
+}
+
+function chooseEventOption(index) {
+  if (!state.event) return;
+  const ev = state.event;
+  const opt = ev.options[index];
+  if (!opt) return;
+  applyEventEffect(opt.effect);
+  state.event = null;
+  hapticNotify('success');
+  const html = '<h2>' + ev.title + '</h2>' +
+    '<p>' + opt.result + '</p>' +
+    '<button class="btn full" onclick="continueAfterEvent()">OK</button>';
+  openModal(html);
+  saveGame();
+}
+
+function continueAfterEvent() {
+  closeModal();
+  if (isBankrupt()) {
+    showGameOverModal();
+  } else if (state.won && !state.winShown) {
+    showWinModal();
+  }
+}
+
+function applyEventEffect(effect) {
+  if (!effect) return;
+  if (typeof effect.money === 'number') {
+    state.money += effect.money;
+  }
+  if (typeof effect.reputation === 'number') {
+    state.reputation = Math.max(0, Math.min(100, state.reputation + effect.reputation));
+  }
+  if (effect.boost) {
+    state.boosts.push({
+      type: effect.boost.type,
+      amount: effect.boost.amount,
+      daysLeft: effect.boost.days,
+    });
+  }
+  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
+}
+
+function showWinModal() {
+  const reason = state.winReason === 'days'
+    ? 'Вы продержались ' + BALANCE.TARGET_DAYS + ' дней с репутацией ' + BALANCE.TARGET_REP + '+!'
+    : 'Оценка бизнеса достигла ' + fmtMoney(BALANCE.TARGET_VALUATION) + '!';
+  const html = '<h2>🏆 Победа!</h2>' +
+    '<p>' + reason + '</p>' +
+    '<div class="card">' +
+    '<div class="row"><span>День</span><span>' + state.day + '</span></div>' +
+    '<div class="row"><span>Оценка</span><span>' + fmtMoney(getValuation()) + '</span></div>' +
+    '<div class="row"><span>Репутация</span><span>' + Math.round(state.reputation) + '</span></div>' +
+    '</div>' +
+    '<p>Можно продолжить игру в sandbox-режиме.</p>' +
+    '<button class="btn full" onclick="closeWinModal()">Продолжить</button>';
+  openModal(html);
+}
+
+function closeWinModal() {
+  state.winShown = true;
+  saveGame();
+  closeModal();
+}
+
+function showGameOverModal() {
+  const html = '<h2>💀 Банкротство</h2>' +
+    '<p>Ваш бизнес обанкротился. Деньги три дня подряд были ниже ' + fmtMoney(BALANCE.BANKRUPT_LIMIT) + '.</p>' +
+    '<div class="card">' +
+    '<div class="row"><span>День</span><span>' + state.day + '</span></div>' +
+    '<div class="row"><span>Оценка</span><span>' + fmtMoney(getValuation()) + '</span></div>' +
+    '</div>' +
+    '<button class="btn danger full" onclick="doReset()">Начать заново</button>';
+  openModal(html);
+}
+
+function confirmReset() {
+  const html = '<h2>Сбросить игру?</h2>' +
+    '<p>Весь прогресс будет потерян безвозвратно.</p>' +
+    '<button class="btn danger full" onclick="doReset()">Да, сбросить</button>' +
+    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Отмена</button>';
+  openModal(html);
+}
+
+function doReset() {
+  state = createInitialState();
+  saveGame();
+  closeModal();
+}
+
+// ============================================================
+// MALL ACTIONS
+// ============================================================
+function buildFloor() {
+  const nextNum = state.floors.length + 1;
+  if (nextNum > BALANCE.MAX_FLOORS) return;
+  const cost = Math.round(BALANCE.FLOOR_COST_BASE * Math.pow(nextNum, BALANCE.FLOOR_COST_EXP));
+  if (state.money < cost) {
+    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  state.money -= cost;
+  state.floors.push({
+    slots: Array.from({ length: BALANCE.BASE_SLOTS }, function () { return { tenant: null }; }),
+  });
+  hapticNotify('success');
+  saveGame();
+  render();
+}
+
+function expandFloor(fi) {
+  const floor = state.floors[fi];
+  if (!floor) return;
+  if (floor.slots.length >= BALANCE.MAX_SLOTS_PER_FLOOR) return;
+  const cost = BALANCE.SLOT_COST_BASE + floor.slots.length * BALANCE.SLOT_COST_STEP;
+  if (state.money < cost) {
+    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  state.money -= cost;
+  floor.slots.push({ tenant: null });
+  hapticNotify('success');
+  saveGame();
+  render();
+}
+
+function openTenantInfo(fi, si) {
+  const slot = state.floors[fi].slots[si];
+  if (!slot.tenant) return;
+  const t = slot.tenant;
+  const cat = CATEGORIES[t.category];
+  const emoji = cat ? cat.emoji : '🏪';
+  const html = '<h2>' + emoji + ' ' + t.name + '</h2>' +
+    '<div class="card">' +
+    '<div class="row"><span>Категория</span><span>' + t.category + '</span></div>' +
+    '<div class="row"><span>Аренда</span><span>' + fmtMoney(t.baseRent) + ' × ' + t.rentMultiplier.toFixed(2) + 'x</span></div>' +
+    '<div class="row"><span>Доля с выручки</span><span>' + (t.revenueShare * 100).toFixed(1) + '%</span></div>' +
+    '<div class="row"><span>Трафик</span><span>' + t.baseTraffic + '</span></div>' +
+    '<div class="row"><span>Удовлетворённость</span><span>' + Math.round(t.satisfaction) + '%</span></div>' +
+    '<div class="row"><span>Дней до конца</span><span>' + t.daysLeft + '</span></div>' +
+    '</div>' +
+    '<button class="btn danger full" onclick="terminateContract(' + fi + ',' + si + ')">Расторгнуть договор</button>' +
+    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>';
+  openModal(html);
+}
+
+function terminateContract(fi, si) {
+  const slot = state.floors[fi].slots[si];
+  if (!slot.tenant) return;
+  const penalty = slot.tenant.baseRent * 3;
+  let html = '<h2>Расторгнуть договор?</h2>' +
+    '<p>Арендатор: ' + slot.tenant.name + '</p>' +
+    '<p>Штраф: ' + fmtMoney(penalty) + '</p>';
+  if (state.money < penalty) {
+    html += '<p style="color: var(--danger);">Внимание: после штрафа баланс уйдёт в минус.</p>';
+  }
+  html += '<button class="btn danger full" onclick="confirmTerminate(' + fi + ',' + si + ')">Расторгнуть</button>' +
+    '<button class="btn secondary full" style="margin-top:6px;" onclick="closeModal()">Отмена</button>';
+  openModal(html);
+}
+
+function confirmTerminate(fi, si) {
+  const slot = state.floors[fi].slots[si];
+  if (!slot.tenant) return;
+  const penalty = slot.tenant.baseRent * 3;
+  state.money -= penalty;
+  slot.tenant = null;
+  haptic('medium');
+  saveGame();
+  closeModal();
+}
+
+// ============================================================
+// OFFER SIGNING
+// ============================================================
+function calcAcceptChance(offer, mult) {
+  if (offer.requirements && offer.requirements.minRep && state.reputation < offer.requirements.minRep) {
+    return 0;
+  }
+  let chance = 0.6;
+  chance += (state.reputation - 50) * 0.008;
+  chance += (state.demand[offer.category] - 1.0) * 0.25;
+  chance -= (mult - 1.0) * 1.2;
+  return Math.max(0.05, Math.min(0.95, chance));
+}
+
+function openOfferModal(offerId) {
+  const offer = state.offers.find(function (o) { return o.id === offerId; });
+  if (!offer) return;
+  const free = getFreeSlots();
+  if (free.length === 0) {
+    openModal('<h2>Нет свободных слотов</h2><p>Постройте новый этаж или расширьте слоты.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+
+  const cat = CATEGORIES[offer.category];
+  const emoji = cat ? cat.emoji : '🏪';
+  const req = offer.requirements && offer.requirements.minRep;
+
+  let html = '<h2>' + emoji + ' ' + offer.name + '</h2>';
+  html += '<div class="card">' +
+    '<div class="row"><span>Категория</span><span>' + offer.category + '</span></div>' +
+    '<div class="row"><span>Базовый трафик</span><span>' + offer.baseTraffic + '</span></div>' +
+    '<div class="row"><span>Базовая аренда</span><span>' + fmtMoney(offer.baseRent) + '/день</span></div>' +
+    '<div class="row"><span>Доля с выручки</span><span>' + (offer.revenueShare * 100).toFixed(1) + '%</span></div>' +
+    '<div class="row"><span>Срок договора</span><span>' + offer.term + ' дн.</span></div>' +
+    (req ? '<div class="row"><span>Требование</span><span>Репутация ' + req + '+</span></div>' : '') +
+    '</div>';
+
+  html += '<label>Слот:</label><select id="slot-select">';
+  free.forEach(function (s) {
+    html += '<option value="' + s.floor + '-' + s.slot + '">Этаж ' + (s.floor + 1) + ', место ' + (s.slot + 1) + '</option>';
+  });
+  html += '</select>';
+
+  html += '<label>Ставка аренды: <span id="rent-mult-val">1.00x</span></label>' +
+    '<input type="range" id="rent-mult" min="' + BALANCE.RENT_MULT_MIN + '" max="' + BALANCE.RENT_MULT_MAX + '" step="0.05" value="1.0" oninput="updateChance(\'' + offer.id + '\')">' +
+    '<div class="muted small">Чем выше ставка, тем ниже шанс согласия и удовлетворённость.</div>' +
+    '<div id="chance-display" class="small" style="margin-top:6px;"></div>';
+
+  html += '<button class="btn full" style="margin-top:10px;" onclick="attemptSign(\'' + offer.id + '\')">Подписать договор</button>';
+  html += '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
+
+  openModal(html);
+  updateChance(offer.id);
+}
+
+function updateChance(offerId) {
+  const offer = state.offers.find(function (o) { return o.id === offerId; });
+  if (!offer) return;
+  const range = document.getElementById('rent-mult');
+  if (!range) return;
+  const mult = parseFloat(range.value);
+  const label = document.getElementById('rent-mult-val');
+  if (label) label.textContent = mult.toFixed(2) + 'x';
+  const chance = calcAcceptChance(offer, mult);
+  const pct = Math.round(chance * 100);
+  const display = document.getElementById('chance-display');
+  if (display) {
+    let color = 'var(--danger)';
+    if (pct >= 70) color = 'var(--success)';
+    else if (pct >= 40) color = 'var(--warning)';
+    display.innerHTML = 'Шанс согласия: <b style="color:' + color + ';">' + pct + '%</b>';
+  }
+}
+
+function attemptSign(offerId) {
+  const offer = state.offers.find(function (o) { return o.id === offerId; });
+  if (!offer) return;
+
+  const range = document.getElementById('rent-mult');
+  const select = document.getElementById('slot-select');
+  if (!range || !select) return;
+
+  const mult = parseFloat(range.value);
+  const parts = select.value.split('-');
+  const fi = parseInt(parts[0], 10);
+  const si = parseInt(parts[1], 10);
+  const slot = state.floors[fi] && state.floors[fi].slots[si];
+  if (!slot) {
+    openModal('<h2>Ошибка</h2><p>Слот не найден.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+
+  if (slot.tenant) {
+    openModal('<h2>Слот занят</h2><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+
+  const chance = calcAcceptChance(offer, mult);
+  const roll = Math.random();
+
+  if (roll < chance) {
+    slot.tenant = {
+      id: offer.id,
+      name: offer.name,
+      category: offer.category,
+      baseRent: offer.baseRent,
+      baseTraffic: offer.baseTraffic,
+      revenueShare: offer.revenueShare,
+      term: offer.term,
+      daysLeft: offer.term,
+      satisfaction: 70,
+      rentMultiplier: mult,
+      requirements: offer.requirements || {},
+    };
+    state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
+    hapticNotify('success');
+    saveGame();
+    openModal('<h2>✅ Договор подписан!</h2><p>' + offer.name + ' стал арендатором.</p><button class="btn full" onclick="closeModal()">OK</button>');
+  } else {
+    state.offers = state.offers.filter(function (o) { return o.id !== offerId; });
+    hapticNotify('error');
+    saveGame();
+    openModal('<h2>❌ Отказ</h2><p>' + offer.name + ' отклонил предложение.</p><p>Ставка: ' + mult.toFixed(2) + 'x. Шанс был ' + Math.round(chance * 100) + '%.</p><button class="btn full" onclick="closeModal()">OK</button>');
+  }
+}
+
+// ============================================================
+// FINANCE ACTIONS
+// ============================================================
+function takeLoan() {
+  const available = getAvailableLoan();
+  if (available <= 0) {
+    openModal('<h2>Лимит исчерпан</h2><p>Погасите часть кредита или увеличьте чистые активы бизнеса.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  const defaultAmount = Math.min(100000, available);
+  const html = '<h2>Взять кредит</h2>' +
+    '<p>Доступно: ' + fmtMoney(available) + '</p>' +
+    '<p>Ставка: ' + (BALANCE.LOAN_DAILY_RATE * 100).toFixed(1) + '% в день</p>' +
+    '<input type="number" id="loan-amount" value="' + defaultAmount + '" min="1000" max="' + Math.floor(available) + '" step="1000">' +
+    '<button class="btn full" style="margin-top:8px;" onclick="confirmLoan()">Взять</button>' +
+    '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
+  openModal(html);
+}
+
+function confirmLoan() {
+  const input = document.getElementById('loan-amount');
+  if (!input) return;
+  const amount = parseFloat(input.value);
+  if (!amount || amount <= 0 || !isFinite(amount)) return;
+  const available = getAvailableLoan();
+  const actual = Math.min(amount, available);
+  if (actual <= 0) return;
+  state.loan.amount += actual;
+  state.money += actual;
+  if (state.money >= BALANCE.BANKRUPT_LIMIT) state.bankruptDays = 0;
+  haptic('medium');
+  saveGame();
+  closeModal();
+}
+
+function repayLoan() {
+  if (state.loan.amount <= 0) return;
+  const maxPay = Math.min(state.loan.amount, Math.max(0, state.money));
+  if (maxPay <= 0) {
+    openModal('<h2>Нет средств</h2><p>Недостаточно денег для погашения.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  const html = '<h2>Погасить кредит</h2>' +
+    '<p>Текущий долг: ' + fmtMoney(state.loan.amount) + '</p>' +
+    '<p>Доступно к погашению: ' + fmtMoney(maxPay) + '</p>' +
+    '<input type="number" id="repay-amount" value="' + Math.floor(maxPay) + '" min="1" max="' + Math.floor(maxPay) + '" step="1000">' +
+    '<button class="btn full" style="margin-top:8px;" onclick="confirmRepay()">Погасить</button>' +
+    '<button class="btn secondary full" style="margin-top:5px;" onclick="closeModal()">Отмена</button>';
+  openModal(html);
+}
+
+function confirmRepay() {
+  const input = document.getElementById('repay-amount');
+  if (!input) return;
+  const amount = parseFloat(input.value);
+  if (!amount || amount <= 0 || !isFinite(amount)) return;
+  const maxPay = Math.min(state.loan.amount, Math.max(0, state.money));
+  const actual = Math.min(amount, maxPay);
+  if (actual <= 0) return;
+  state.loan.amount -= actual;
+  state.money -= actual;
+  haptic('medium');
+  saveGame();
+  closeModal();
+}
+
+// ============================================================
+// INVEST ACTIONS
+// ============================================================
+function buyUpgrade(key) {
+  const upg = UPGRADES[key];
+  if (!upg) return;
+  const current = state.upgrades[key] || 0;
+  if (current >= upg.maxLevel) return;
+  const cost = upg.baseCost * (current + 1);
+  if (state.money < cost) {
+    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(cost) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  state.money -= cost;
+  state.upgrades[key] = current + 1;
+  hapticNotify('success');
+  saveGame();
+  render();
+}
+
+function runMarketing() {
+  if (state.marketingDays > 0) return;
+  if (state.money < BALANCE.MARKETING_COST) {
+    openModal('<h2>Недостаточно средств</h2><p>Нужно ' + fmtMoney(BALANCE.MARKETING_COST) + '.</p><button class="btn full" onclick="closeModal()">OK</button>');
+    return;
+  }
+  state.money -= BALANCE.MARKETING_COST;
+  state.marketingDays = BALANCE.MARKETING_DAYS;
+  hapticNotify('success');
+  saveGame();
+  render();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function handleStartupModals() {
+  if (isBankrupt()) {
+    showGameOverModal();
+  } else if (state.event) {
+    showEventModal();
+  } else if (state.won && !state.winShown) {
+    showWinModal();
+  }
+}
+
+function init() {
+  if (tg) {
+    try { tg.ready(); } catch (e) {}
+    try { tg.expand(); } catch (e) {}
+    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+  }
+  // Apply theme only after ready(), when themeParams is reliable.
+  applyTheme();
+  if (tg && tg.onEvent) {
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+  }
+
+  loadGame().then(function (saved) {
+    if (saved && typeof saved === 'object' && saved.floors) {
+      state = saved;
+
+      // ---- Defensive defaults for corrupted / legacy saves ----
+      if (typeof state.day !== 'number' || !isFinite(state.day) || state.day < 1) state.day = 1;
+      if (typeof state.money !== 'number' || !isFinite(state.money)) state.money = BALANCE.START_MONEY;
+      if (typeof state.reputation !== 'number' || !isFinite(state.reputation)) state.reputation = BALANCE.START_REP;
+      if (typeof state.bankruptDays !== 'number' || state.bankruptDays < 0) state.bankruptDays = 0;
+      if (typeof state.nextEventDay !== 'number' || !isFinite(state.nextEventDay)) state.nextEventDay = state.day + 3;
+      if (typeof state.marketingDays !== 'number') state.marketingDays = 0;
+      if (typeof state.won !== 'boolean') state.won = false;
+      if (typeof state.winShown !== 'boolean') state.winShown = false;
+
+      if (!Array.isArray(state.boosts)) state.boosts = [];
+
+      if (!state.competitor || typeof state.competitor !== 'object') {
+        state.competitor = { reputation: 50, adDays: 0 };
+      }
+      if (typeof state.competitor.reputation !== 'number') state.competitor.reputation = 50;
+      if (typeof state.competitor.adDays !== 'number') state.competitor.adDays = 0;
+
+      if (!state.loan || typeof state.loan !== 'object') state.loan = { amount: 0 };
+      if (typeof state.loan.amount !== 'number' || !isFinite(state.loan.amount)) state.loan.amount = 0;
+
+      const defaultUpgrades = { parking: 0, foodcourt: 0, cinema: 0, security: 0, greenenergy: 0 };
+      state.upgrades = Object.assign({}, defaultUpgrades, state.upgrades || {});
+
+      const defaultDemand = { 'Мода': 1.0, 'Еда': 1.0, 'Электроника': 1.0, 'Развлечения': 1.0, 'Услуги': 1.0 };
+      state.demand = Object.assign({}, defaultDemand, state.demand || {});
+
+      // IMPORTANT: do NOT regenerate offers when length === 0.
+      // Player may have rejected all offers; they reappear next day.
+      if (!Array.isArray(state.offers)) state.offers = generateOffers();
+
+      if (VALID_TABS.indexOf(state.activeTab) === -1) state.activeTab = 'overview';
+    } else {
+      state = createInitialState();
+    }
+
+    render();
+
+    if (tg && tg.MainButton) {
+      try {
+        tg.MainButton.onClick(function () {
+          if (state.activeTab === 'overview' && !isModalOpen() && !state.event && !isBankrupt()) {
+            endDay();
+          }
+        });
+      } catch (e) {}
+    }
+
+    handleStartupModals();
+    updateMainButton();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+// ============================================================
+// EXPOSE GLOBALS FOR INLINE HANDLERS
+// ============================================================
+window.switchTab = switchTab;
+window.endDay = endDay;
+window.closeModal = closeModal;
+window.chooseEventOption = chooseEventOption;
+window.continueAfterReport = continueAfterReport;
+window.continueAfterEvent = continueAfterEvent;
+window.closeWinModal = closeWinModal;
+window.doReset = doReset;
+window.confirmReset = confirmReset;
+window.buildFloor = buildFloor;
+window.expandFloor = expandFloor;
+window.openTenantInfo = openTenantInfo;
+window.terminateContract = terminateContract;
+window.confirmTerminate = confirmTerminate;
+window.openOfferModal = openOfferModal;
+window.updateChance = updateChance;
+window.attemptSign = attemptSign;
+window.takeLoan = takeLoan;
+window.confirmLoan = confirmLoan;
+window.repayLoan = repayLoan;
+window.confirmRepay = confirmRepay;
+window.buyUpgrade = buyUpgrade;
+window.runMarketing = runMarketing;
+window.showGameOverModal = showGameOverModal;
+window.showEventModal = showEventModal;
+window.showWinModal = showWinModal;
 </script>
 </body>
 </html>
