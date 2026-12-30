@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Орёл или Решка — Telegram Mini App</title>
+    <title>Орёл или Решка + Мины — Telegram Mini App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
@@ -31,6 +31,9 @@
             padding-top: var(--safe-top);
             padding-bottom: var(--safe-bottom);
         }
+        .hidden { display: none !important; }
+
+        /* ===== Верхняя панель ===== */
         .top-bar {
             display: flex; align-items: center; justify-content: space-between;
             padding: 12px 16px;
@@ -46,11 +49,52 @@
             transition: opacity 0.2s;
         }
         .sound-toggle:active { opacity: 0.6; }
-        .main {
-            flex: 1; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            padding: 12px 16px 24px; gap: 16px; overflow-y: auto;
+
+        /* ===== Вкладки ===== */
+        .tabs {
+            display: flex;
+            background-color: var(--tg-theme-secondary-bg-color);
+            flex-shrink: 0;
         }
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--tg-theme-hint-color);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+            position: relative;
+        }
+        .tab.active {
+            color: var(--tg-theme-text-color);
+            border-bottom-color: var(--tg-theme-button-color);
+        }
+        .tab .dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: #ff9800;
+            border-radius: 50%;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* ===== Основная область ===== */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px 24px;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        /* ===== Монетка ===== */
         .side-picker { display: flex; gap: 12px; width: 100%; max-width: 360px; }
         .side-btn {
             flex: 1; padding: 14px 8px; border-radius: 14px;
@@ -116,9 +160,78 @@
             0%, 100% { transform: scaleX(1); opacity: 0.25; }
             50% { transform: scaleX(0.5); opacity: 0.1; }
         }
+
+        /* ===== Мины ===== */
+        .mines-count-row {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; max-width: 360px;
+        }
+        .mines-count-row > span {
+            color: var(--tg-theme-hint-color);
+            font-size: 14px;
+        }
+        .mines-count-buttons {
+            display: flex; gap: 6px; flex: 1;
+        }
+        .mines-count-btn {
+            flex: 1; padding: 10px 8px; border-radius: 10px;
+            border: 2px solid transparent;
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mines-count-btn.selected {
+            border-color: var(--tg-theme-button-color);
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+        }
+        .mines-count-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 100%;
+            max-width: 360px;
+        }
+        .mines-cell {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        .mines-cell:not(:disabled):active { transform: scale(0.93); }
+        .mines-cell.revealed {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+        }
+        .mines-cell.mine {
+            background: linear-gradient(135deg, #f44336, #b71c1c);
+            color: white;
+        }
+        .mines-cell:disabled { cursor: default; }
+        .mines-stats {
+            display: flex; justify-content: space-between;
+            width: 100%; max-width: 360px;
+            padding: 10px 14px;
+            background-color: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        .mines-stats span { font-weight: 700; color: var(--tg-theme-link-color); }
+
+        /* ===== Общие ===== */
         .result-text {
-            font-size: 20px; font-weight: 700; min-height: 28px;
-            text-align: center;
+            font-size: 18px; font-weight: 700; min-height: 26px;
+            text-align: center; padding: 0 8px;
         }
         .result-text.win { color: #4caf50; }
         .result-text.lose { color: var(--tg-theme-destructive-text-color); }
@@ -178,12 +291,18 @@
         <button class="sound-toggle" id="soundToggle" type="button">🔊 Звук</button>
     </div>
 
-    <div class="main">
+    <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="coinflip" role="tab">🪙 Орёл/Решка</button>
+        <button class="tab" data-tab="mines" role="tab">💣 Мины <span class="dot hidden" id="minesActiveDot"></span></button>
+    </div>
+
+    <!-- ============ ВКЛАДКА: МОНЕТКА ============ -->
+    <div class="main" id="coinflipView">
         <div class="side-picker" role="group" aria-label="Выбор стороны монеты">
-            <button class="side-btn selected" id="btnHeads" type="button" data-side="heads">
+            <button class="side-btn selected" id="btnHeads" type="button">
                 <span class="side-icon">🦅</span>Орёл
             </button>
-            <button class="side-btn" id="btnTails" type="button" data-side="tails">
+            <button class="side-btn" id="btnTails" type="button">
                 <span class="side-icon">1️⃣</span>Решка
             </button>
         </div>
@@ -219,14 +338,58 @@
         <button class="refill-btn" id="refillBtn" type="button">🔄 Пополнить баланс до 1000</button>
     </div>
 
+    <!-- ============ ВКЛАДКА: МИНЫ ============ -->
+    <div class="main hidden" id="minesView">
+
+        <!-- Настройка перед стартом -->
+        <div id="minesSetup" style="display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;">
+            <div class="mines-count-row">
+                <span>Мин:</span>
+                <div class="mines-count-buttons" id="minesCountButtons">
+                    <button class="mines-count-btn" data-mines="1" type="button">1</button>
+                    <button class="mines-count-btn selected" data-mines="3" type="button">3</button>
+                    <button class="mines-count-btn" data-mines="5" type="button">5</button>
+                    <button class="mines-count-btn" data-mines="10" type="button">10</button>
+                </div>
+            </div>
+            <div class="bet-row">
+                <input class="bet-input" id="minesBetInput" type="number" inputmode="numeric"
+                       min="1" step="1" placeholder="Сумма ставки" aria-label="Сумма ставки">
+            </div>
+        </div>
+
+        <!-- Игровое поле -->
+        <div id="minesPlay" class="hidden" style="display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;">
+            <div class="mines-grid" id="minesGrid"></div>
+            <div class="mines-stats">
+                <div>Множитель: <span id="minesMultiplier">1.00x</span></div>
+                <div>Выигрыш: <span id="minesPotential">0</span> 🪙</div>
+            </div>
+        </div>
+
+        <div class="result-text" id="minesResult" aria-live="polite"></div>
+
+        <button class="flip-btn" id="minesActionBtn" type="button">Начать игру</button>
+
+        <div class="info-panel">
+            <div class="history-row">
+                <span>Побед / Поражений</span>
+                <span id="minesStatsDisplay">0 / 0</span>
+            </div>
+            <div class="history-row">
+                <span>Лучший множитель</span>
+                <span id="minesBestDisplay">—</span>
+            </div>
+        </div>
+
+        <button class="refill-btn" id="minesRefillBtn" type="button">🔄 Пополнить баланс до 1000</button>
+    </div>
+
     <script>
         // ============================================================
-        // 1. ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP
+        // 1. TELEGRAM WEBAPP
         // ============================================================
         const tg = window.Telegram?.WebApp;
-
-        // Корректная проверка: в браузере tg.platform === 'unknown'
-        // и tg.initData === "" — поэтому одной проверки initData !== undefined недостаточно.
         const isTelegram = Boolean(
             tg && typeof tg.platform === 'string' && tg.platform !== 'unknown'
         );
@@ -236,8 +399,6 @@
             tg.expand();
             applyTheme(tg.themeParams);
             tg.onEvent('themeChanged', () => applyTheme(tg.themeParams));
-        } else {
-            console.log('[TMA] Telegram.WebApp не обнаружен — браузерный режим');
         }
 
         function applyTheme(params) {
@@ -253,79 +414,51 @@
                 destructive_text_color: '--tg-theme-destructive-text-color',
             };
             for (const [key, cssVar] of Object.entries(mapping)) {
-                if (params[key]) {
-                    document.documentElement.style.setProperty(cssVar, params[key]);
-                }
+                if (params[key]) document.documentElement.style.setProperty(cssVar, params[key]);
             }
         }
 
         // ============================================================
-        // 2. ХРАНИЛИЩЕ
-        //    ВАЖНО: localStorage пишется СИНХРОННО и ДО любых await,
-        //    чтобы состояние гарантированно сохранялось при закрытии TMA.
-        //    CloudStorage — best-effort (асинхронно, с таймаутом).
+        // 2. ХРАНИЛИЩЕ (localStorage синхронно + CloudStorage best-effort)
         // ============================================================
-        const STORAGE_KEY = 'coinflip_state_v1';
+        const STORAGE_KEY = 'coinflip_state_v2';
+        const LEGACY_KEY  = 'coinflip_state_v1';
 
-        /**
-         * Синхронно сохраняет состояние:
-         *  1) в localStorage (синхронно — успевает до закрытия приложения);
-         *  2) в CloudStorage (асинхронно, для синхронизации между устройствами).
-         *
-         * Не возвращает Promise — вызывается как обычная функция.
-         */
         function saveState(state) {
             const payload = {
                 balance: state.balance,
                 wins: state.wins,
                 losses: state.losses,
                 history: state.history,
+                minesWins: state.minesWins,
+                minesLosses: state.minesLosses,
+                minesBestMultiplier: state.minesBestMultiplier,
+                activeMinesGame: state.activeMinesGame,
                 _savedAt: Date.now()
             };
 
             let serialized;
-            try {
-                serialized = JSON.stringify(payload);
-            } catch (err) {
-                console.warn('[TMA] serialize failed', err);
-                return;
-            }
+            try { serialized = JSON.stringify(payload); }
+            catch (err) { console.warn('[TMA] serialize failed', err); return; }
 
-            // 1) localStorage — СИНХРОННО, гарантированно
-            try {
-                localStorage.setItem(STORAGE_KEY, serialized);
-            } catch (err) {
-                console.warn('[TMA] localStorage write failed', err);
-            }
+            try { localStorage.setItem(STORAGE_KEY, serialized); }
+            catch (err) { console.warn('[TMA] localStorage write failed', err); }
 
-            // 2) CloudStorage — асинхронно, только в Telegram
             if (isTelegram && tg?.CloudStorage?.setItem) {
                 try {
                     tg.CloudStorage.setItem(STORAGE_KEY, serialized, (err) => {
                         if (err) console.warn('[TMA] CloudStorage setItem error:', err);
                     });
-                } catch (err) {
-                    console.warn('[TMA] CloudStorage setItem exception:', err);
-                }
+                } catch (err) { console.warn('[TMA] CloudStorage setItem exception:', err); }
             }
         }
 
-        /**
-         * Promise-обёртка для CloudStorage.getItem с таймаутом,
-         * чтобы не «зависать» при отсутствии ответа от Telegram.
-         */
         function cloudStorageGet(key, timeoutMs = 3000) {
             return new Promise((resolve, reject) => {
-                if (!tg?.CloudStorage?.getItem) {
-                    reject(new Error('CloudStorage unavailable'));
-                    return;
-                }
+                if (!tg?.CloudStorage?.getItem) { reject(new Error('CloudStorage unavailable')); return; }
                 let settled = false;
                 const timer = setTimeout(() => {
-                    if (!settled) {
-                        settled = true;
-                        reject(new Error('CloudStorage getItem timeout'));
-                    }
+                    if (!settled) { settled = true; reject(new Error('CloudStorage getItem timeout')); }
                 }, timeoutMs);
                 try {
                     tg.CloudStorage.getItem(key, (err, value) => {
@@ -336,33 +469,73 @@
                         else resolve(value);
                     });
                 } catch (err) {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        reject(err);
-                    }
+                    if (!settled) { settled = true; clearTimeout(timer); reject(err); }
                 }
             });
         }
 
         /**
-         * Синхронно читает localStorage. Возвращает { state, savedAt } или null.
+         * Валидация активной игры мин — на случай повреждённых данных.
          */
+        function isValidMinesGame(g) {
+            if (!g || typeof g !== 'object') return false;
+            if (!Number.isFinite(g.bet) || g.bet <= 0) return false;
+            if (!Number.isInteger(g.minesCount) || g.minesCount < 1 || g.minesCount > 24) return false;
+            if (!Array.isArray(g.minePositions) || g.minePositions.length !== g.minesCount) return false;
+            if (!Array.isArray(g.revealed)) return false;
+            // Все индексы должны быть в [0, 24], уникальны, без пересечений
+            const valid = g.minePositions.every(i => Number.isInteger(i) && i >= 0 && i < 25)
+                && g.revealed.every(i => Number.isInteger(i) && i >= 0 && i < 25)
+                && new Set(g.minePositions).size === g.minesCount
+                && new Set(g.revealed).size === g.revealed.length
+                && g.revealed.every(i => !g.minePositions.includes(i));
+            if (!valid) return false;
+            if (!Number.isFinite(g.multiplier) || g.multiplier < 1) return false;
+            if (!Number.isFinite(g.potentialWin) || g.potentialWin < 0) return false;
+            return true;
+        }
+
+        function parseState(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            return {
+                balance: Number.isFinite(raw.balance) ? raw.balance : 1000,
+                wins: Number.isFinite(raw.wins) ? raw.wins : 0,
+                losses: Number.isFinite(raw.losses) ? raw.losses : 0,
+                history: Array.isArray(raw.history) ? raw.history : [],
+                minesWins: Number.isFinite(raw.minesWins) ? raw.minesWins : 0,
+                minesLosses: Number.isFinite(raw.minesLosses) ? raw.minesLosses : 0,
+                minesBestMultiplier: Number.isFinite(raw.minesBestMultiplier) ? raw.minesBestMultiplier : 0,
+                activeMinesGame: isValidMinesGame(raw.activeMinesGame) ? raw.activeMinesGame : null,
+                _savedAt: Number.isFinite(raw._savedAt) ? raw._savedAt : 0
+            };
+        }
+
         function loadFromLocalStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return null;
+                // Сначала пробуем новый ключ
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    // Фолбэк на старый формат (только монетка)
+                    const legacy = localStorage.getItem(LEGACY_KEY);
+                    if (legacy) {
+                        const old = JSON.parse(legacy);
+                        return {
+                            state: parseState({
+                                balance: old.balance,
+                                wins: old.wins,
+                                losses: old.losses,
+                                history: old.history,
+                                _savedAt: old._savedAt || 0
+                            }),
+                            savedAt: old._savedAt || 0
+                        };
+                    }
+                    return null;
+                }
                 const data = JSON.parse(raw);
-                if (!data || typeof data !== 'object') return null;
-                return {
-                    state: {
-                        balance: Number.isFinite(data.balance) ? data.balance : 1000,
-                        wins: Number.isFinite(data.wins) ? data.wins : 0,
-                        losses: Number.isFinite(data.losses) ? data.losses : 0,
-                        history: Array.isArray(data.history) ? data.history : [],
-                    },
-                    savedAt: data._savedAt || 0
-                };
+                const state = parseState(data);
+                if (!state) return null;
+                return { state, savedAt: state._savedAt };
             } catch (err) {
                 console.warn('[TMA] localStorage read failed', err);
                 return null;
@@ -370,7 +543,7 @@
         }
 
         // ============================================================
-        // 3. HAPTIC FEEDBACK
+        // 3. HAPTICS
         // ============================================================
         function hapticImpact(style = 'medium') {
             if (isTelegram && tg?.HapticFeedback?.impactOccurred) {
@@ -384,7 +557,7 @@
         }
 
         // ============================================================
-        // 4. ЗВУКИ (Web Audio API — не требуют внешних файлов)
+        // 4. ЗВУКИ (Web Audio API)
         // ============================================================
         let audioCtx = null;
         let soundEnabled = true;
@@ -414,18 +587,39 @@
                     }
                     const noise = ctx.createBufferSource();
                     noise.buffer = buffer;
-
                     const filter = ctx.createBiquadFilter();
                     filter.type = 'bandpass';
                     filter.frequency.setValueAtTime(1800, now);
                     filter.Q.setValueAtTime(0.8, now);
-
                     const gain = ctx.createGain();
                     gain.gain.setValueAtTime(0.25, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
                     noise.connect(filter).connect(gain).connect(ctx.destination);
                     noise.start(now);
+                    break;
+                }
+                case 'click': {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                    break;
+                }
+                case 'safe': {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.17);
                     break;
                 }
                 case 'win': {
@@ -460,71 +654,233 @@
         }
 
         // ============================================================
-        // 5. СОСТОЯНИЕ ИГРЫ
+        // 5. СОСТОЯНИЕ
         // ============================================================
-        const DEFAULT_STATE = { balance: 1000, wins: 0, losses: 0, history: [] };
+        const DEFAULT_STATE = {
+            balance: 1000,
+            wins: 0, losses: 0, history: [],
+            minesWins: 0, minesLosses: 0, minesBestMultiplier: 0,
+            activeMinesGame: null
+        };
         let state = { ...DEFAULT_STATE, history: [] };
-        let isFlipping = false;
 
-        const balanceDisplay = document.getElementById('balanceDisplay');
-        const statsDisplay   = document.getElementById('statsDisplay');
-        const historyList    = document.getElementById('historyList');
-        const betInput       = document.getElementById('betInput');
-        const flipBtn        = document.getElementById('flipBtn');
-        const refillBtn      = document.getElementById('refillBtn');
-        const resultText     = document.getElementById('resultText');
-        const coin           = document.getElementById('coin');
-        const coinScene      = document.getElementById('coinScene');
-        const btnHeads       = document.getElementById('btnHeads');
-        const btnTails       = document.getElementById('btnTails');
-        const soundToggle    = document.getElementById('soundToggle');
-
+        // UI-состояние
+        let currentTab = 'coinflip';
         let selectedSide = 'heads';
+        let isFlipping = false;
+        let selectedMinesCount = 3;
+        let minesPhase = 'idle';           // 'idle' | 'playing' | 'ended'
+        let minesEndedSnapshot = null;     // { result: 'win'|'lose', game: {...} } — для показа после завершения
+        let isMinesBusy = false;           // защита от двойных кликов
+
+        // DOM
+        const balanceDisplay   = document.getElementById('balanceDisplay');
+        const statsDisplay     = document.getElementById('statsDisplay');
+        const historyList      = document.getElementById('historyList');
+        const betInput         = document.getElementById('betInput');
+        const flipBtn          = document.getElementById('flipBtn');
+        const refillBtn        = document.getElementById('refillBtn');
+        const resultText       = document.getElementById('resultText');
+        const coin             = document.getElementById('coin');
+        const coinScene        = document.getElementById('coinScene');
+        const btnHeads         = document.getElementById('btnHeads');
+        const btnTails         = document.getElementById('btnTails');
+        const soundToggle      = document.getElementById('soundToggle');
+        const coinflipView     = document.getElementById('coinflipView');
+        const minesView        = document.getElementById('minesView');
+        const minesSetup       = document.getElementById('minesSetup');
+        const minesPlay        = document.getElementById('minesPlay');
+        const minesGrid        = document.getElementById('minesGrid');
+        const minesMultiplier  = document.getElementById('minesMultiplier');
+        const minesPotential   = document.getElementById('minesPotential');
+        const minesResult      = document.getElementById('minesResult');
+        const minesActionBtn   = document.getElementById('minesActionBtn');
+        const minesRefillBtn   = document.getElementById('minesRefillBtn');
+        const minesStatsDisplay= document.getElementById('minesStatsDisplay');
+        const minesBestDisplay = document.getElementById('minesBestDisplay');
+        const minesBetInput    = document.getElementById('minesBetInput');
+        const minesCountButtons= document.getElementById('minesCountButtons');
+        const minesActiveDot   = document.getElementById('minesActiveDot');
+        const tabButtons       = document.querySelectorAll('.tab');
 
         // ============================================================
-        // 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // 6. УТИЛИТЫ
         // ============================================================
 
-        /** Честный случайный бит через crypto.getRandomValues. */
+        /** Честный случайный бит. */
         function randomBit() {
             const arr = new Uint8Array(1);
             crypto.getRandomValues(arr);
             return (arr[0] & 1) === 0 ? 'heads' : 'tails';
         }
 
-        /** Отрисовка UI по текущему state. */
-        function render() {
-            balanceDisplay.textContent = state.balance;
-            statsDisplay.textContent = `${state.wins} / ${state.losses}`;
+        /** Равномерное случайное целое в [0, max) без смещения. */
+        function randomInt(max) {
+            const range = 0x100000000;
+            const limit = Math.floor(range / max) * max;
+            const arr = new Uint32Array(1);
+            let v;
+            do { crypto.getRandomValues(arr); v = arr[0]; } while (v >= limit);
+            return v % max;
+        }
 
+        /** Перемешивание Фишера-Йетса на crypto. */
+        function shuffle(arr) {
+            const r = arr.slice();
+            for (let i = r.length - 1; i > 0; i--) {
+                const j = randomInt(i + 1);
+                [r[i], r[j]] = [r[j], r[i]];
+            }
+            return r;
+        }
+
+        /**
+         * Множитель за k открытых безопасных клеток.
+         * P(k) = ∏_{i=0..k-1} (safe - i) / (total - i)
+         * multiplier = (1 - edge) / P(k)
+         */
+        function computeMultiplier(k, total, mines, edge = 0.03) {
+            if (k <= 0) return 1;
+            const safe = total - mines;
+            let p = 1;
+            for (let i = 0; i < k; i++) {
+                p *= (safe - i) / (total - i);
+            }
+            return (1 - edge) / p;
+        }
+
+        function formatMultiplier(m) {
+            if (!Number.isFinite(m)) return '—';
+            if (m < 10) return m.toFixed(2) + 'x';
+            if (m < 1000) return m.toFixed(1) + 'x';
+            if (m < 1_000_000) return Math.round(m).toLocaleString('ru') + 'x';
+            return (m / 1_000_000).toFixed(2) + 'M×';
+        }
+
+        // ============================================================
+        // 7. ОТРИСОВКА
+        // ============================================================
+        function renderBalance() {
+            balanceDisplay.textContent = state.balance;
+        }
+
+        function renderCoinflip() {
+            statsDisplay.textContent = `${state.wins} / ${state.losses}`;
             historyList.innerHTML = '';
-            const recent = state.history.slice(-10);
-            recent.forEach(item => {
-                const badge = document.createElement('span');
-                badge.className = `history-badge ${item.side}`;
-                badge.textContent = item.side === 'heads' ? 'О' : 'Р';
-                historyList.appendChild(badge);
+            state.history.slice(-10).forEach(item => {
+                const b = document.createElement('span');
+                b.className = `history-badge ${item.side}`;
+                b.textContent = item.side === 'heads' ? 'О' : 'Р';
+                historyList.appendChild(b);
             });
 
-            if (state.balance <= 0) {
+            const canPlay = state.balance > 0 && !state.activeMinesGame;
+            if (state.balance <= 0 && !state.activeMinesGame) {
                 refillBtn.classList.add('visible');
-                flipBtn.disabled = true;
             } else {
                 refillBtn.classList.remove('visible');
-                if (!isFlipping) flipBtn.disabled = false;
+            }
+            if (!isFlipping) flipBtn.disabled = !canPlay;
+        }
+
+        /** Перерисовывает сетку мин по актуальному состоянию. */
+        function renderMinesGrid() {
+            const cells = minesGrid.children;
+            const game = state.activeMinesGame;
+            const snap = minesEndedSnapshot;
+
+            for (let i = 0; i < 25; i++) {
+                const cell = cells[i];
+                cell.className = 'mines-cell';
+                cell.textContent = '';
+                cell.disabled = true;
+
+                if (snap) {
+                    // Игра завершена — показываем всё
+                    if (snap.game.minePositions.includes(i)) {
+                        cell.classList.add('mine');
+                        cell.textContent = '💣';
+                    } else if (snap.game.revealed.includes(i)) {
+                        cell.classList.add('revealed');
+                        cell.textContent = '💎';
+                    }
+                    // Неоткрытые безопасные — пустые/серые
+                } else if (game) {
+                    if (game.revealed.includes(i)) {
+                        cell.classList.add('revealed');
+                        cell.textContent = '💎';
+                    } else {
+                        cell.disabled = false;
+                    }
+                }
             }
         }
 
-        /** Синхронное сохранение текущего состояния. */
-        function persist() {
-            saveState(state);
+        function renderMines() {
+            // Индикатор активной игры на вкладке
+            if (state.activeMinesGame) minesActiveDot.classList.remove('hidden');
+            else minesActiveDot.classList.add('hidden');
+
+            // Определяем фазу
+            if (minesEndedSnapshot) {
+                minesPhase = 'ended';
+            } else if (state.activeMinesGame) {
+                minesPhase = 'playing';
+            } else {
+                minesPhase = 'idle';
+            }
+
+            // Видимость блоков
+            minesSetup.classList.toggle('hidden', minesPhase !== 'idle');
+            minesPlay.classList.toggle('hidden', minesPhase === 'idle');
+
+            // Статистика
+            minesStatsDisplay.textContent = `${state.minesWins} / ${state.minesLosses}`;
+            minesBestDisplay.textContent = state.minesBestMultiplier > 0
+                ? formatMultiplier(state.minesBestMultiplier) : '—';
+
+            // Кнопка действий
+            if (minesPhase === 'idle') {
+                minesActionBtn.textContent = 'Начать игру';
+                minesActionBtn.disabled = state.balance <= 0;
+            } else if (minesPhase === 'playing') {
+                const g = state.activeMinesGame;
+                minesActionBtn.textContent = `Забрать ${g.potentialWin} 🪙`;
+                minesActionBtn.disabled = g.revealed.length === 0;
+                minesMultiplier.textContent = formatMultiplier(g.multiplier);
+                minesPotential.textContent = g.potentialWin;
+            } else if (minesPhase === 'ended') {
+                minesActionBtn.textContent = 'Новая игра';
+                minesActionBtn.disabled = false;
+            }
+
+            // Поле
+            if (minesPhase !== 'idle') renderMinesGrid();
+
+            // Refill
+            const canRefill = state.balance <= 0 && !state.activeMinesGame && !minesEndedSnapshot;
+            minesRefillBtn.classList.toggle('visible', canRefill);
         }
 
+        function renderAll() {
+            renderBalance();
+            renderCoinflip();
+            renderMines();
+        }
+
+        function persist() { saveState(state); }
+
         // ============================================================
-        // 7. ПОДБРАСЫВАНИЕ
+        // 8. МОНЕТКА — ЛОГИКА
         // ============================================================
         async function flipCoin() {
             if (isFlipping) return;
+            if (state.activeMinesGame) {
+                resultText.textContent = 'Сначала завершите игру в Мины';
+                resultText.className = 'result-text lose';
+                hapticNotification('error');
+                return;
+            }
 
             const bet = parseInt(betInput.value, 10);
             if (!Number.isInteger(bet) || bet <= 0) {
@@ -577,31 +933,24 @@
             }
 
             state.history.push({ side: outcome, win });
-            if (state.history.length > 50) {
-                state.history = state.history.slice(-50);
-            }
+            if (state.history.length > 50) state.history = state.history.slice(-50);
 
-            // Синхронно сохраняем в localStorage ДО обновления UI —
-            // гарантирует сохранение даже при мгновенном закрытии TMA.
             persist();
-            render();
+            renderAll();
 
             isFlipping = false;
-            flipBtn.disabled = state.balance <= 0;
+            flipBtn.disabled = state.balance <= 0 || Boolean(state.activeMinesGame);
         }
 
         function animateCoin(outcome) {
             coin.style.transition = 'none';
             coin.style.transform = 'rotateY(0deg)';
             void coin.offsetWidth;
-
             const baseTurns = 4;
             const targetAngle = outcome === 'heads' ? 0 : 180;
             const finalAngle = baseTurns * 360 + targetAngle;
-
             coin.style.transition = 'transform 1.6s cubic-bezier(0.2, 0.8, 0.3, 1)';
             coin.style.transform = `rotateY(${finalAngle}deg)`;
-
             coinScene.classList.add('flipping');
             setTimeout(() => coinScene.classList.remove('flipping'), 1700);
         }
@@ -612,7 +961,189 @@
         }
 
         // ============================================================
-        // 8. ОБРАБОТЧИКИ СОБЫТИЙ
+        // 9. МИНЫ — ЛОГИКА
+        // ============================================================
+
+        /** Создаём 25 клеток один раз при инициализации. */
+        function buildMinesGrid() {
+            minesGrid.innerHTML = '';
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = 'mines-cell';
+                cell.dataset.index = i;
+                cell.disabled = true;
+                cell.addEventListener('click', () => onMinesCellClick(i));
+                minesGrid.appendChild(cell);
+            }
+        }
+
+        function onMinesCountClick(e) {
+            const btn = e.target.closest('.mines-count-btn');
+            if (!btn || minesPhase !== 'idle') return;
+            selectedMinesCount = parseInt(btn.dataset.mines, 10);
+            minesCountButtons.querySelectorAll('.mines-count-btn').forEach(b => {
+                b.classList.toggle('selected', b === btn);
+            });
+            hapticImpact('light');
+        }
+
+        /** Старт игры в Мины. */
+        function startMinesGame() {
+            if (minesPhase !== 'idle' || state.activeMinesGame) return;
+
+            const bet = parseInt(minesBetInput.value, 10);
+            if (!Number.isInteger(bet) || bet <= 0) {
+                minesResult.textContent = 'Введите целую сумму ставки больше 0';
+                minesResult.className = 'result-text lose';
+                hapticNotification('error');
+                return;
+            }
+            if (bet > state.balance) {
+                minesResult.textContent = 'Ставка превышает баланс';
+                minesResult.className = 'result-text lose';
+                hapticNotification('error');
+                return;
+            }
+
+            const minesCount = selectedMinesCount;
+            const indices = Array.from({ length: 25 }, (_, i) => i);
+            const shuffled = shuffle(indices);
+            const minePositions = shuffled.slice(0, minesCount);
+
+            // Списываем ставку сразу
+            state.balance -= bet;
+            state.activeMinesGame = {
+                bet,
+                minesCount,
+                minePositions,
+                revealed: [],
+                multiplier: 1,
+                potentialWin: bet,
+                startedAt: Date.now()
+            };
+
+            minesResult.textContent = '';
+            minesResult.className = 'result-text';
+            hapticImpact('medium');
+            playSound('click');
+
+            persist();
+            renderAll();
+        }
+
+        /** Клик по клетке во время игры. */
+        function onMinesCellClick(index) {
+            if (isMinesBusy) return;
+            const game = state.activeMinesGame;
+            if (!game || minesPhase !== 'playing') return;
+            if (game.revealed.includes(index)) return;
+
+            isMinesBusy = true;
+            hapticImpact('light');
+            playSound('click');
+
+            const isMine = game.minePositions.includes(index);
+
+            if (isMine) {
+                // Проигрыш
+                endMinesGame('lose');
+                isMinesBusy = false;
+                return;
+            }
+
+            // Безопасная клетка
+            game.revealed.push(index);
+            const safeRevealed = game.revealed.length;
+            const safeCells = 25 - game.minesCount;
+
+            if (safeRevealed === safeCells) {
+                // Открыли все безопасные — авто-выигрыш
+                game.multiplier = computeMultiplier(safeRevealed, 25, game.minesCount);
+                game.potentialWin = Math.round(game.bet * game.multiplier);
+                endMinesGame('win');
+                isMinesBusy = false;
+                return;
+            }
+
+            game.multiplier = computeMultiplier(safeRevealed, 25, game.minesCount);
+            game.potentialWin = Math.round(game.bet * game.multiplier);
+
+            playSound('safe');
+            hapticNotification('success');
+
+            persist();
+            renderAll();
+            isMinesBusy = false;
+        }
+
+        /**
+         * Завершение игры: 'win' (забрал / все безопасные) или 'lose' (попал на мину).
+         */
+        function endMinesGame(result) {
+            const game = state.activeMinesGame;
+            if (!game) return;
+
+            // Снапшот для отображения поля после завершения
+            minesEndedSnapshot = { result, game: { ...game, revealed: game.revealed.slice() } };
+
+            if (result === 'win') {
+                state.balance += game.potentialWin;
+                state.minesWins += 1;
+                if (game.multiplier > state.minesBestMultiplier) {
+                    state.minesBestMultiplier = game.multiplier;
+                }
+                minesResult.textContent = `🎉 Выигрыш ${game.potentialWin} 🪙 (${formatMultiplier(game.multiplier)})`;
+                minesResult.className = 'result-text win';
+                hapticNotification('success');
+                playSound('win');
+            } else {
+                state.minesLosses += 1;
+                minesResult.textContent = `💥 Мина! Потеряно ${game.bet} 🪙`;
+                minesResult.className = 'result-text lose';
+                hapticNotification('error');
+                playSound('lose');
+            }
+
+            state.activeMinesGame = null;
+            persist();
+            renderAll();
+        }
+
+        /** Кнопка действий в Минах — единая точка входа. */
+        function onMinesActionClick() {
+            if (minesPhase === 'idle') {
+                startMinesGame();
+            } else if (minesPhase === 'playing') {
+                const game = state.activeMinesGame;
+                if (!game || game.revealed.length === 0) return;
+                endMinesGame('win');
+            } else if (minesPhase === 'ended') {
+                // Возврат к настройке
+                minesEndedSnapshot = null;
+                minesResult.textContent = '';
+                minesResult.className = 'result-text';
+                renderAll();
+            }
+        }
+
+        // ============================================================
+        // 10. ВКЛАДКИ
+        // ============================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            coinflipView.classList.toggle('hidden', tab !== 'coinflip');
+            minesView.classList.toggle('hidden', tab !== 'mines');
+            hapticImpact('light');
+        }
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // ============================================================
+        // 11. ОБРАБОТЧИКИ
         // ============================================================
         btnHeads.addEventListener('click', () => {
             if (isFlipping) return;
@@ -621,7 +1152,6 @@
             btnTails.classList.remove('selected');
             hapticImpact('light');
         });
-
         btnTails.addEventListener('click', () => {
             if (isFlipping) return;
             selectedSide = 'tails';
@@ -629,64 +1159,55 @@
             btnHeads.classList.remove('selected');
             hapticImpact('light');
         });
-
         flipBtn.addEventListener('click', flipCoin);
-
         refillBtn.addEventListener('click', () => {
             state.balance = DEFAULT_STATE.balance;
-            persist();
-            render();
-            resultText.textContent = '';
-            resultText.className = 'result-text';
+            persist(); renderAll();
+            resultText.textContent = ''; resultText.className = 'result-text';
             hapticNotification('success');
         });
-
+        minesRefillBtn.addEventListener('click', () => {
+            state.balance = DEFAULT_STATE.balance;
+            persist(); renderAll();
+            hapticNotification('success');
+        });
         soundToggle.addEventListener('click', () => {
             soundEnabled = !soundEnabled;
             soundToggle.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
             soundToggle.style.opacity = soundEnabled ? '1' : '0.6';
         });
-
         betInput.addEventListener('input', () => {
-            const val = betInput.value.replace(/[^\d]/g, '');
-            if (val !== betInput.value) betInput.value = val;
+            const v = betInput.value.replace(/[^\d]/g, '');
+            if (v !== betInput.value) betInput.value = v;
         });
+        minesBetInput.addEventListener('input', () => {
+            const v = minesBetInput.value.replace(/[^\d]/g, '');
+            if (v !== minesBetInput.value) minesBetInput.value = v;
+        });
+        minesCountButtons.addEventListener('click', onMinesCountClick);
+        minesActionBtn.addEventListener('click', onMinesActionClick);
 
         // ============================================================
-        // 9. СОХРАНЕНИЕ ПРИ ВЫХОДЕ ИЗ TMA / БРАУЗЕРА
-        //    Это ключевая часть для надёжного сохранения баланса:
-        //    при уходе приложения в фон или закрытии вызываем saveState(),
-        //    который синхронно пишет в localStorage.
+        // 12. СОХРАНЕНИЕ ПРИ ВЫХОДЕ
         // ============================================================
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
-                saveState(state);
-            }
+            if (document.visibilityState === 'hidden') saveState(state);
         });
-
-        window.addEventListener('pagehide', () => {
-            saveState(state);
-        });
-
-        window.addEventListener('beforeunload', () => {
-            saveState(state);
-        });
-
-        // Дополнительно: при закрытии Mini App Telegram может прислать событие
+        window.addEventListener('pagehide', () => saveState(state));
+        window.addEventListener('beforeunload', () => saveState(state));
         if (isTelegram) {
             try {
-                tg.onEvent('viewportChanged', () => {
-                    // При изменении viewport (сворачивание) — тоже сохраняем
-                    saveState(state);
-                });
+                tg.onEvent('viewportChanged', () => saveState(state));
             } catch (_) {}
         }
 
         // ============================================================
-        // 10. ЗАПУСК
+        // 13. ЗАПУСК
         // ============================================================
         function init() {
-            // Шаг 1: синхронно читаем localStorage — UI отрисуется сразу
+            buildMinesGrid();
+
+            // 1) Сначала синхронно читаем localStorage
             const local = loadFromLocalStorage();
             let localSavedAt = 0;
             if (local) {
@@ -694,44 +1215,35 @@
                 localSavedAt = local.savedAt;
             }
 
-            // Шаг 2: мгновенная отрисовка
-            setCoinFace('heads');
-            render();
+            // 2) Если есть активная игра в Мины — сразу показываем её вкладку
+            if (state.activeMinesGame) {
+                switchTab('mines');
+            }
 
-            // Шаг 3: асинхронно проверяем CloudStorage (только в Telegram).
-            // Если там более свежее состояние (например, с другого устройства) — применяем.
+            // 3) Первичная отрисовка
+            setCoinFace('heads');
+            renderAll();
+
+            // 4) Асинхронно проверяем CloudStorage на более свежее состояние
             if (isTelegram && tg?.CloudStorage?.getItem) {
                 cloudStorageGet(STORAGE_KEY, 3000)
                     .then((value) => {
                         if (!value) return;
                         let cloud;
-                        try {
-                            cloud = JSON.parse(value);
-                        } catch (_) { return; }
-                        if (!cloud || typeof cloud !== 'object') return;
-
-                        const cloudSavedAt = cloud._savedAt || 0;
-                        if (cloudSavedAt > localSavedAt) {
-                            state = {
-                                balance: Number.isFinite(cloud.balance) ? cloud.balance : state.balance,
-                                wins: Number.isFinite(cloud.wins) ? cloud.wins : state.wins,
-                                losses: Number.isFinite(cloud.losses) ? cloud.losses : state.losses,
-                                history: Array.isArray(cloud.history) ? cloud.history : state.history,
-                            };
-                            // Синхронизируем в localStorage, чтобы при следующем открытии
-                            // не ждать CloudStorage
+                        try { cloud = JSON.parse(value); } catch (_) { return; }
+                        const parsed = parseState(cloud);
+                        if (!parsed) return;
+                        if (parsed._savedAt > localSavedAt) {
+                            state = parsed;
+                            if (state.activeMinesGame) switchTab('mines');
+                            renderAll();
                             try {
-                                localStorage.setItem(
-                                    STORAGE_KEY,
-                                    JSON.stringify({ ...state, _savedAt: cloudSavedAt })
-                                );
+                                localStorage.setItem(STORAGE_KEY,
+                                    JSON.stringify({ ...state, _savedAt: parsed._savedAt }));
                             } catch (_) {}
-                            render();
                         }
                     })
-                    .catch((err) => {
-                        console.warn('[TMA] CloudStorage getItem failed:', err);
-                    });
+                    .catch(err => console.warn('[TMA] CloudStorage getItem failed:', err));
             }
         }
 
