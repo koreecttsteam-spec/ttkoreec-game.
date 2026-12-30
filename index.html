@@ -51,47 +51,26 @@
         .sound-toggle:active { opacity: 0.6; }
 
         /* ===== Вкладки ===== */
-        .tabs {
-            display: flex;
-            background-color: var(--tg-theme-secondary-bg-color);
-            flex-shrink: 0;
-        }
+        .tabs { display: flex; background-color: var(--tg-theme-secondary-bg-color); flex-shrink: 0; }
         .tab {
-            flex: 1;
-            padding: 12px 8px;
-            background: transparent;
-            border: none;
+            flex: 1; padding: 12px 8px; background: transparent; border: none;
             border-bottom: 3px solid transparent;
-            color: var(--tg-theme-hint-color);
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: color 0.2s, border-color 0.2s;
+            color: var(--tg-theme-hint-color); font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: color 0.2s, border-color 0.2s;
             position: relative;
         }
-        .tab.active {
-            color: var(--tg-theme-text-color);
-            border-bottom-color: var(--tg-theme-button-color);
-        }
+        .tab.active { color: var(--tg-theme-text-color); border-bottom-color: var(--tg-theme-button-color); }
         .tab .dot {
-            display: inline-block;
-            width: 8px; height: 8px;
-            background: #ff9800;
-            border-radius: 50%;
-            margin-left: 6px;
-            vertical-align: middle;
+            display: inline-block; width: 8px; height: 8px;
+            background: #ff9800; border-radius: 50%;
+            margin-left: 6px; vertical-align: middle;
         }
 
         /* ===== Основная область ===== */
         .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 16px 24px;
-            gap: 16px;
-            overflow-y: auto;
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 12px 16px 24px; gap: 16px; overflow-y: auto;
         }
 
         /* ===== Монетка ===== */
@@ -161,21 +140,24 @@
             50% { transform: scaleX(0.5); opacity: 0.1; }
         }
 
-        /* ===== Мины ===== */
+        /* ===== Мины: общие блоки ===== */
+        .mines-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            align-items: center;
+        }
+
         .mines-count-row {
             display: flex; align-items: center; gap: 10px;
             width: 100%; max-width: 360px;
         }
-        .mines-count-row > span {
-            color: var(--tg-theme-hint-color);
-            font-size: 14px;
-        }
-        .mines-count-buttons {
-            display: flex; gap: 6px; flex: 1;
-        }
+        .mines-count-row > span { color: var(--tg-theme-hint-color); font-size: 14px; }
+        .mines-count-buttons { display: flex; gap: 6px; flex: 1; }
         .mines-count-btn {
             flex: 1; padding: 10px 8px; border-radius: 10px;
-            border: 2px solid transparent;
+            border: 2px solid rgba(128, 128, 128, 0.3);
             background-color: var(--tg-theme-secondary-bg-color);
             color: var(--tg-theme-text-color);
             font-size: 15px; font-weight: 600; cursor: pointer;
@@ -187,37 +169,77 @@
             color: var(--tg-theme-button-text-color);
         }
         .mines-count-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ===== Мины: быстрые ставки ===== */
+        .bet-quick-row {
+            display: flex; gap: 6px; width: 100%; max-width: 360px;
+        }
+        .bet-quick-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(128, 128, 128, 0.4);
+            background: transparent;
+            color: var(--tg-theme-text-color);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+        }
+        .bet-quick-btn:not(:disabled):hover {
+            border-color: var(--tg-theme-button-color);
+            background-color: rgba(82, 136, 193, 0.15);
+        }
+        .bet-quick-btn:not(:disabled):active { transform: scale(0.96); }
+        .bet-quick-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ===== Мины: сетка ===== */
         .mines-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
+            gap: 7px;
             width: 100%;
             max-width: 360px;
         }
         .mines-cell {
             aspect-ratio: 1;
-            border-radius: 8px;
-            border: none;
-            background-color: var(--tg-theme-secondary-bg-color);
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.08) 100%),
+                        var(--tg-theme-secondary-bg-color);
+            border: 2px solid rgba(128, 128, 128, 0.45);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
             color: var(--tg-theme-text-color);
             font-size: 22px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.15s, background-color 0.3s;
+            transition: transform 0.15s, background 0.3s, border-color 0.2s, box-shadow 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
         }
-        .mines-cell:not(:disabled):active { transform: scale(0.93); }
+        .mines-cell:not(:disabled):hover {
+            border-color: var(--tg-theme-button-color);
+            background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.05) 100%),
+                        var(--tg-theme-secondary-bg-color);
+        }
+        .mines-cell:not(:disabled):active {
+            transform: scale(0.92);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
         .mines-cell.revealed {
             background: linear-gradient(135deg, #4caf50, #2e7d32);
+            border-color: #2e7d32;
             color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.45), inset 0 1px 0 rgba(255,255,255,0.2);
         }
         .mines-cell.mine {
             background: linear-gradient(135deg, #f44336, #b71c1c);
+            border-color: #b71c1c;
             color: white;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.45), inset 0 1px 0 rgba(255,255,255,0.2);
         }
         .mines-cell:disabled { cursor: default; }
+
         .mines-stats {
             display: flex; justify-content: space-between;
             width: 100%; max-width: 360px;
@@ -225,6 +247,7 @@
             background-color: var(--tg-theme-secondary-bg-color);
             border-radius: 12px;
             font-size: 14px;
+            gap: 8px;
         }
         .mines-stats span { font-weight: 700; color: var(--tg-theme-link-color); }
 
@@ -341,8 +364,20 @@
     <!-- ============ ВКЛАДКА: МИНЫ ============ -->
     <div class="main hidden" id="minesView">
 
-        <!-- Настройка перед стартом -->
-        <div id="minesSetup" style="display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;">
+        <!-- Игровое поле (скрыто в фазе idle) -->
+        <div id="minesPlay" class="mines-section hidden">
+            <div class="mines-grid" id="minesGrid"></div>
+            <div class="mines-stats">
+                <div>Множитель: <span id="minesMultiplier">1.00x</span></div>
+                <div>Выигрыш: <span id="minesPotential">0</span> 🪙</div>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="result-text" id="minesResult" aria-live="polite"></div>
+
+        <!-- Настройки ставки (видимы в idle и ended, скрыты в playing) -->
+        <div id="minesSetup" class="mines-section">
             <div class="mines-count-row">
                 <span>Мин:</span>
                 <div class="mines-count-buttons" id="minesCountButtons">
@@ -352,22 +387,18 @@
                     <button class="mines-count-btn" data-mines="10" type="button">10</button>
                 </div>
             </div>
+
             <div class="bet-row">
                 <input class="bet-input" id="minesBetInput" type="number" inputmode="numeric"
                        min="1" step="1" placeholder="Сумма ставки" aria-label="Сумма ставки">
             </div>
-        </div>
 
-        <!-- Игровое поле -->
-        <div id="minesPlay" class="hidden" style="display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;">
-            <div class="mines-grid" id="minesGrid"></div>
-            <div class="mines-stats">
-                <div>Множитель: <span id="minesMultiplier">1.00x</span></div>
-                <div>Выигрыш: <span id="minesPotential">0</span> 🪙</div>
+            <div class="bet-quick-row" id="minesBetQuickRow">
+                <button class="bet-quick-btn" data-action="half" type="button">½</button>
+                <button class="bet-quick-btn" data-action="double" type="button">×2</button>
+                <button class="bet-quick-btn" data-action="max" type="button">Макс</button>
             </div>
         </div>
-
-        <div class="result-text" id="minesResult" aria-live="polite"></div>
 
         <button class="flip-btn" id="minesActionBtn" type="button">Начать игру</button>
 
@@ -419,7 +450,7 @@
         }
 
         // ============================================================
-        // 2. ХРАНИЛИЩЕ (localStorage синхронно + CloudStorage best-effort)
+        // 2. ХРАНИЛИЩЕ
         // ============================================================
         const STORAGE_KEY = 'coinflip_state_v2';
         const LEGACY_KEY  = 'coinflip_state_v1';
@@ -474,16 +505,12 @@
             });
         }
 
-        /**
-         * Валидация активной игры мин — на случай повреждённых данных.
-         */
         function isValidMinesGame(g) {
             if (!g || typeof g !== 'object') return false;
             if (!Number.isFinite(g.bet) || g.bet <= 0) return false;
             if (!Number.isInteger(g.minesCount) || g.minesCount < 1 || g.minesCount > 24) return false;
             if (!Array.isArray(g.minePositions) || g.minePositions.length !== g.minesCount) return false;
             if (!Array.isArray(g.revealed)) return false;
-            // Все индексы должны быть в [0, 24], уникальны, без пересечений
             const valid = g.minePositions.every(i => Number.isInteger(i) && i >= 0 && i < 25)
                 && g.revealed.every(i => Number.isInteger(i) && i >= 0 && i < 25)
                 && new Set(g.minePositions).size === g.minesCount
@@ -512,10 +539,8 @@
 
         function loadFromLocalStorage() {
             try {
-                // Сначала пробуем новый ключ
                 let raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
-                    // Фолбэк на старый формат (только монетка)
                     const legacy = localStorage.getItem(LEGACY_KEY);
                     if (legacy) {
                         const old = JSON.parse(legacy);
@@ -664,57 +689,54 @@
         };
         let state = { ...DEFAULT_STATE, history: [] };
 
-        // UI-состояние
         let currentTab = 'coinflip';
         let selectedSide = 'heads';
         let isFlipping = false;
         let selectedMinesCount = 3;
         let minesPhase = 'idle';           // 'idle' | 'playing' | 'ended'
-        let minesEndedSnapshot = null;     // { result: 'win'|'lose', game: {...} } — для показа после завершения
-        let isMinesBusy = false;           // защита от двойных кликов
+        let minesEndedSnapshot = null;     // { result, game }
+        let isMinesBusy = false;
 
         // DOM
-        const balanceDisplay   = document.getElementById('balanceDisplay');
-        const statsDisplay     = document.getElementById('statsDisplay');
-        const historyList      = document.getElementById('historyList');
-        const betInput         = document.getElementById('betInput');
-        const flipBtn          = document.getElementById('flipBtn');
-        const refillBtn        = document.getElementById('refillBtn');
-        const resultText       = document.getElementById('resultText');
-        const coin             = document.getElementById('coin');
-        const coinScene        = document.getElementById('coinScene');
-        const btnHeads         = document.getElementById('btnHeads');
-        const btnTails         = document.getElementById('btnTails');
-        const soundToggle      = document.getElementById('soundToggle');
-        const coinflipView     = document.getElementById('coinflipView');
-        const minesView        = document.getElementById('minesView');
-        const minesSetup       = document.getElementById('minesSetup');
-        const minesPlay        = document.getElementById('minesPlay');
-        const minesGrid        = document.getElementById('minesGrid');
-        const minesMultiplier  = document.getElementById('minesMultiplier');
-        const minesPotential   = document.getElementById('minesPotential');
-        const minesResult      = document.getElementById('minesResult');
-        const minesActionBtn   = document.getElementById('minesActionBtn');
-        const minesRefillBtn   = document.getElementById('minesRefillBtn');
-        const minesStatsDisplay= document.getElementById('minesStatsDisplay');
-        const minesBestDisplay = document.getElementById('minesBestDisplay');
-        const minesBetInput    = document.getElementById('minesBetInput');
-        const minesCountButtons= document.getElementById('minesCountButtons');
-        const minesActiveDot   = document.getElementById('minesActiveDot');
-        const tabButtons       = document.querySelectorAll('.tab');
+        const balanceDisplay    = document.getElementById('balanceDisplay');
+        const statsDisplay      = document.getElementById('statsDisplay');
+        const historyList       = document.getElementById('historyList');
+        const betInput          = document.getElementById('betInput');
+        const flipBtn           = document.getElementById('flipBtn');
+        const refillBtn         = document.getElementById('refillBtn');
+        const resultText        = document.getElementById('resultText');
+        const coin              = document.getElementById('coin');
+        const coinScene         = document.getElementById('coinScene');
+        const btnHeads          = document.getElementById('btnHeads');
+        const btnTails          = document.getElementById('btnTails');
+        const soundToggle       = document.getElementById('soundToggle');
+        const coinflipView      = document.getElementById('coinflipView');
+        const minesView         = document.getElementById('minesView');
+        const minesSetup        = document.getElementById('minesSetup');
+        const minesPlay         = document.getElementById('minesPlay');
+        const minesGrid         = document.getElementById('minesGrid');
+        const minesMultiplier   = document.getElementById('minesMultiplier');
+        const minesPotential    = document.getElementById('minesPotential');
+        const minesResult       = document.getElementById('minesResult');
+        const minesActionBtn    = document.getElementById('minesActionBtn');
+        const minesRefillBtn    = document.getElementById('minesRefillBtn');
+        const minesStatsDisplay = document.getElementById('minesStatsDisplay');
+        const minesBestDisplay  = document.getElementById('minesBestDisplay');
+        const minesBetInput     = document.getElementById('minesBetInput');
+        const minesCountButtons = document.getElementById('minesCountButtons');
+        const minesBetQuickRow  = document.getElementById('minesBetQuickRow');
+        const minesActiveDot    = document.getElementById('minesActiveDot');
+        const tabButtons        = document.querySelectorAll('.tab');
 
         // ============================================================
         // 6. УТИЛИТЫ
         // ============================================================
-
-        /** Честный случайный бит. */
         function randomBit() {
             const arr = new Uint8Array(1);
             crypto.getRandomValues(arr);
             return (arr[0] & 1) === 0 ? 'heads' : 'tails';
         }
 
-        /** Равномерное случайное целое в [0, max) без смещения. */
         function randomInt(max) {
             const range = 0x100000000;
             const limit = Math.floor(range / max) * max;
@@ -724,7 +746,6 @@
             return v % max;
         }
 
-        /** Перемешивание Фишера-Йетса на crypto. */
         function shuffle(arr) {
             const r = arr.slice();
             for (let i = r.length - 1; i > 0; i--) {
@@ -734,11 +755,6 @@
             return r;
         }
 
-        /**
-         * Множитель за k открытых безопасных клеток.
-         * P(k) = ∏_{i=0..k-1} (safe - i) / (total - i)
-         * multiplier = (1 - edge) / P(k)
-         */
         function computeMultiplier(k, total, mines, edge = 0.03) {
             if (k <= 0) return 1;
             const safe = total - mines;
@@ -783,7 +799,6 @@
             if (!isFlipping) flipBtn.disabled = !canPlay;
         }
 
-        /** Перерисовывает сетку мин по актуальному состоянию. */
         function renderMinesGrid() {
             const cells = minesGrid.children;
             const game = state.activeMinesGame;
@@ -796,7 +811,6 @@
                 cell.disabled = true;
 
                 if (snap) {
-                    // Игра завершена — показываем всё
                     if (snap.game.minePositions.includes(i)) {
                         cell.classList.add('mine');
                         cell.textContent = '💣';
@@ -804,7 +818,6 @@
                         cell.classList.add('revealed');
                         cell.textContent = '💎';
                     }
-                    // Неоткрытые безопасные — пустые/серые
                 } else if (game) {
                     if (game.revealed.includes(i)) {
                         cell.classList.add('revealed');
@@ -818,26 +831,47 @@
 
         function renderMines() {
             // Индикатор активной игры на вкладке
-            if (state.activeMinesGame) minesActiveDot.classList.remove('hidden');
-            else minesActiveDot.classList.add('hidden');
+            minesActiveDot.classList.toggle('hidden', !state.activeMinesGame);
 
             // Определяем фазу
-            if (minesEndedSnapshot) {
-                minesPhase = 'ended';
-            } else if (state.activeMinesGame) {
-                minesPhase = 'playing';
-            } else {
-                minesPhase = 'idle';
-            }
+            if (minesEndedSnapshot) minesPhase = 'ended';
+            else if (state.activeMinesGame) minesPhase = 'playing';
+            else minesPhase = 'idle';
 
-            // Видимость блоков
-            minesSetup.classList.toggle('hidden', minesPhase !== 'idle');
+            // Видимость блоков:
+            //  - setup (настройки ставки) виден в idle и ended, скрыт в playing
+            //  - play (сетка + статистика) виден в playing и ended, скрыт в idle
+            minesSetup.classList.toggle('hidden', minesPhase === 'playing');
             minesPlay.classList.toggle('hidden', minesPhase === 'idle');
+
+            // Блокировка управления ставкой/минами во время игры
+            const playing = minesPhase === 'playing';
+            minesBetInput.disabled = playing;
+            minesCountButtons.querySelectorAll('.mines-count-btn').forEach(b => {
+                b.disabled = playing;
+            });
+            minesBetQuickRow.querySelectorAll('.bet-quick-btn').forEach(b => {
+                b.disabled = playing;
+            });
 
             // Статистика
             minesStatsDisplay.textContent = `${state.minesWins} / ${state.minesLosses}`;
             minesBestDisplay.textContent = state.minesBestMultiplier > 0
                 ? formatMultiplier(state.minesBestMultiplier) : '—';
+
+            // Множитель и выигрыш
+            if (minesPhase === 'playing') {
+                const g = state.activeMinesGame;
+                minesMultiplier.textContent = formatMultiplier(g.multiplier);
+                minesPotential.textContent = g.potentialWin;
+            } else if (minesPhase === 'ended') {
+                const g = minesEndedSnapshot.game;
+                minesMultiplier.textContent = formatMultiplier(g.multiplier);
+                minesPotential.textContent = g.potentialWin;
+            } else {
+                minesMultiplier.textContent = '1.00x';
+                minesPotential.textContent = '0';
+            }
 
             // Кнопка действий
             if (minesPhase === 'idle') {
@@ -847,18 +881,16 @@
                 const g = state.activeMinesGame;
                 minesActionBtn.textContent = `Забрать ${g.potentialWin} 🪙`;
                 minesActionBtn.disabled = g.revealed.length === 0;
-                minesMultiplier.textContent = formatMultiplier(g.multiplier);
-                minesPotential.textContent = g.potentialWin;
             } else if (minesPhase === 'ended') {
                 minesActionBtn.textContent = 'Новая игра';
-                minesActionBtn.disabled = false;
+                minesActionBtn.disabled = state.balance <= 0;
             }
 
             // Поле
             if (minesPhase !== 'idle') renderMinesGrid();
 
             // Refill
-            const canRefill = state.balance <= 0 && !state.activeMinesGame && !minesEndedSnapshot;
+            const canRefill = state.balance <= 0 && !state.activeMinesGame;
             minesRefillBtn.classList.toggle('visible', canRefill);
         }
 
@@ -963,8 +995,6 @@
         // ============================================================
         // 9. МИНЫ — ЛОГИКА
         // ============================================================
-
-        /** Создаём 25 клеток один раз при инициализации. */
         function buildMinesGrid() {
             minesGrid.innerHTML = '';
             for (let i = 0; i < 25; i++) {
@@ -980,7 +1010,7 @@
 
         function onMinesCountClick(e) {
             const btn = e.target.closest('.mines-count-btn');
-            if (!btn || minesPhase !== 'idle') return;
+            if (!btn || state.activeMinesGame) return;
             selectedMinesCount = parseInt(btn.dataset.mines, 10);
             minesCountButtons.querySelectorAll('.mines-count-btn').forEach(b => {
                 b.classList.toggle('selected', b === btn);
@@ -988,9 +1018,32 @@
             hapticImpact('light');
         }
 
-        /** Старт игры в Мины. */
+        /** Обработчик кнопок быстрой ставки. */
+        function onQuickBetClick(e) {
+            const btn = e.target.closest('.bet-quick-btn');
+            if (!btn) return;
+            if (state.activeMinesGame) return; // заблокировано во время игры
+
+            const current = parseInt(minesBetInput.value, 10) || 0;
+            const action = btn.dataset.action;
+            let newVal;
+            switch (action) {
+                case 'half':   newVal = Math.floor(current / 2); break;
+                case 'double': newVal = current * 2; break;
+                case 'max':    newVal = state.balance; break;
+                default:       return;
+            }
+            if (!Number.isFinite(newVal) || newVal < 1) newVal = 1;
+            if (newVal > state.balance) newVal = state.balance;
+            minesBetInput.value = newVal;
+            hapticImpact('light');
+        }
+
+        /**
+         * Старт новой игры в Мины. Может вызываться из idle и ended.
+         */
         function startMinesGame() {
-            if (minesPhase !== 'idle' || state.activeMinesGame) return;
+            if (state.activeMinesGame) return;
 
             const bet = parseInt(minesBetInput.value, 10);
             if (!Number.isInteger(bet) || bet <= 0) {
@@ -1006,12 +1059,16 @@
                 return;
             }
 
+            // Валидация пройдена — очищаем "ended"-состояние и стартуем
+            minesEndedSnapshot = null;
+            minesResult.textContent = '';
+            minesResult.className = 'result-text';
+
             const minesCount = selectedMinesCount;
             const indices = Array.from({ length: 25 }, (_, i) => i);
             const shuffled = shuffle(indices);
             const minePositions = shuffled.slice(0, minesCount);
 
-            // Списываем ставку сразу
             state.balance -= bet;
             state.activeMinesGame = {
                 bet,
@@ -1023,8 +1080,6 @@
                 startedAt: Date.now()
             };
 
-            minesResult.textContent = '';
-            minesResult.className = 'result-text';
             hapticImpact('medium');
             playSound('click');
 
@@ -1032,7 +1087,6 @@
             renderAll();
         }
 
-        /** Клик по клетке во время игры. */
         function onMinesCellClick(index) {
             if (isMinesBusy) return;
             const game = state.activeMinesGame;
@@ -1046,19 +1100,16 @@
             const isMine = game.minePositions.includes(index);
 
             if (isMine) {
-                // Проигрыш
                 endMinesGame('lose');
                 isMinesBusy = false;
                 return;
             }
 
-            // Безопасная клетка
             game.revealed.push(index);
             const safeRevealed = game.revealed.length;
             const safeCells = 25 - game.minesCount;
 
             if (safeRevealed === safeCells) {
-                // Открыли все безопасные — авто-выигрыш
                 game.multiplier = computeMultiplier(safeRevealed, 25, game.minesCount);
                 game.potentialWin = Math.round(game.bet * game.multiplier);
                 endMinesGame('win');
@@ -1077,14 +1128,10 @@
             isMinesBusy = false;
         }
 
-        /**
-         * Завершение игры: 'win' (забрал / все безопасные) или 'lose' (попал на мину).
-         */
         function endMinesGame(result) {
             const game = state.activeMinesGame;
             if (!game) return;
 
-            // Снапшот для отображения поля после завершения
             minesEndedSnapshot = { result, game: { ...game, revealed: game.revealed.slice() } };
 
             if (result === 'win') {
@@ -1110,7 +1157,6 @@
             renderAll();
         }
 
-        /** Кнопка действий в Минах — единая точка входа. */
         function onMinesActionClick() {
             if (minesPhase === 'idle') {
                 startMinesGame();
@@ -1119,11 +1165,9 @@
                 if (!game || game.revealed.length === 0) return;
                 endMinesGame('win');
             } else if (minesPhase === 'ended') {
-                // Возврат к настройке
-                minesEndedSnapshot = null;
-                minesResult.textContent = '';
-                minesResult.className = 'result-text';
-                renderAll();
+                // Прямой старт новой игры — ставка/мины берутся из текущих контролов.
+                // Если валидация не пройдёт, startMinesGame покажет ошибку и snapshot не сбросится.
+                startMinesGame();
             }
         }
 
@@ -1185,6 +1229,7 @@
             if (v !== minesBetInput.value) minesBetInput.value = v;
         });
         minesCountButtons.addEventListener('click', onMinesCountClick);
+        minesBetQuickRow.addEventListener('click', onQuickBetClick);
         minesActionBtn.addEventListener('click', onMinesActionClick);
 
         // ============================================================
@@ -1207,7 +1252,6 @@
         function init() {
             buildMinesGrid();
 
-            // 1) Сначала синхронно читаем localStorage
             const local = loadFromLocalStorage();
             let localSavedAt = 0;
             if (local) {
@@ -1215,16 +1259,11 @@
                 localSavedAt = local.savedAt;
             }
 
-            // 2) Если есть активная игра в Мины — сразу показываем её вкладку
-            if (state.activeMinesGame) {
-                switchTab('mines');
-            }
+            if (state.activeMinesGame) switchTab('mines');
 
-            // 3) Первичная отрисовка
             setCoinFace('heads');
             renderAll();
 
-            // 4) Асинхронно проверяем CloudStorage на более свежее состояние
             if (isTelegram && tg?.CloudStorage?.getItem) {
                 cloudStorageGet(STORAGE_KEY, 3000)
                     .then((value) => {
